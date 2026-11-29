@@ -980,3 +980,86 @@ body{
  #products .photo,.dealband{animation:none!important}
 }
 </style>
+
+
+<style id="smartdeal-product-card-clarity">
+/* Consistent product cards: image stays separate from all text/details. */
+#products .products{align-items:stretch;gap:18px}
+#products .card{
+  display:flex;flex-direction:column;min-width:0;height:100%;
+  overflow:hidden;border:1px solid #d8e4f3!important;border-radius:18px!important;
+  background:#fff!important;box-shadow:0 8px 24px #17365d12!important;
+  animation:none!important;transition:transform .2s ease,box-shadow .2s ease;
+}
+#products .card:hover{transform:translateY(-4px);box-shadow:0 15px 30px #17365d20!important}
+#products .photo{
+  display:grid;place-items:center;position:relative;flex:0 0 auto;
+  height:205px!important;min-height:205px;background:linear-gradient(145deg,#edf5ff,#f6f1ff 58%,#fff5e9)!important;
+  padding:15px!important;overflow:hidden;
+}
+#products .photo img{display:block;width:100%;height:100%;max-height:175px;object-fit:contain}
+#products .cardbody{
+  display:flex;flex:1;flex-direction:column;min-width:0;gap:0;
+  padding:15px!important;background:#fff!important;animation:none!important;
+}
+#products .category{display:block;margin-bottom:5px;font-size:10px;letter-spacing:.9px;font-weight:800;color:#526b91!important}
+#products .card h3{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  min-height:40px;margin:2px 0 7px!important;color:#172b49!important;
+  font-size:14px;line-height:1.42;font-weight:800!important;
+}
+#products .product-summary{
+  display:block!important;position:static!important;float:none!important;
+  width:100%;min-height:20px;max-height:22px;overflow:hidden;
+  margin:0 0 9px!important;padding:0!important;
+  color:#526781!important;font-size:11px!important;line-height:1.5!important;
+  white-space:nowrap;text-overflow:ellipsis;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#products .rating{margin:0 0 8px!important;min-height:16px}
+#products .details-btn{
+  display:block;width:100%;margin: auto 0 10px!important;padding:10px 12px!important;
+  border:1px solid #cbdcf3!important;border-radius:10px!important;
+  background:linear-gradient(100deg,#edf5ff,#f3efff)!important;
+  color:#24518a!important;font-size:12px!important;font-weight:800!important;
+}
+#products .details-btn:hover{background:#e3efff!important;border-color:#8fb5e8!important}
+#products .retailers{display:flex;gap:8px;margin:0!important}
+#products .retailers a{
+  display:flex;align-items:center;justify-content:center;min-height:40px;
+  flex:1;min-width:0;border-radius:10px!important;font-size:11px!important;
+  font-weight:800!important;text-align:center;
+}
+#products .amazon{background:#ffe8b8!important;color:#67400a!important}
+#products .flip{background:#e3efff!important;color:#124d91!important}
+#products .badge{z-index:2}
+#products .imgfallback{width:100%;height:100%;display:grid;place-content:center;text-align:center;gap:6px;color:#60738d;font-size:26px}
+#products .imgfallback small{font-size:11px}
+.details-overlay{background:#07162acc!important;backdrop-filter:blur(5px)}
+.details-panel{border:1px solid #dbe6f5;border-radius:18px!important;box-shadow:0 24px 70px #0005}
+.details-header{position:sticky;top:-18px;z-index:3;padding:12px 0;background:#fff;border-bottom:1px solid #e7edf5}
+.details-header strong{font:800 18px Manrope,Arial,sans-serif;color:#172b49;line-height:1.35}
+.details-image{border-radius:14px;background:linear-gradient(145deg,#edf5ff,#f6f1ff 58%,#fff5e9)!important}
+.details-copy{color:#263b59}
+.details-copy h3{color:#173b68}
+.detail-fact{display:flex;justify-content:space-between;gap:14px;padding:10px 12px;margin:6px 0;border:1px solid #e2eaf5;border-radius:9px;background:#f7faff;font-size:12px}
+.detail-fact b{color:#4c6280;flex:0 0 38%}
+.detail-fact span{color:#1b304d;text-align:right;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #products .products{gap:10px}
+ #products .photo{height:150px!important;min-height:150px;padding:9px!important}
+ #products .photo img{max-height:132px}
+ #products .cardbody{padding:10px!important}
+ #products .card h3{font-size:12px;min-height:35px}
+ #products .product-summary{font-size:10px!important;margin-bottom:7px!important}
+ #products .details-btn{padding:9px 7px!important;font-size:11px!important}
+ #products .retailers{flex-direction:column}
+ #products .retailers a{min-height:36px}
+ .details-panel{padding:12px!important}
+ .details-header{top:-12px}
+ .details-image{height:220px}
+}
+@media(prefers-reduced-motion:reduce){
+ #products .card{transition:none!important}
+}
+</style>
