@@ -337,6 +337,13 @@ footer{background:var(--admin-navy)}
 }
 @media(max-width:360px){.stats{grid-template-columns:1fr}.affiliate-grid{grid-template-columns:1fr}}
 
+.setup-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.setup-link{display:flex;flex-direction:column;gap:6px;padding:15px;border-radius:12px;text-decoration:none!important;border:1px solid #dbe5f2;background:linear-gradient(135deg,#f8fbff,#edf4ff);color:#17345a!important;min-height:82px}
+.setup-link strong{font-size:14px}.setup-link span{font-size:12px;color:#526783}
+.setup-link:hover{transform:translateY(-2px);box-shadow:0 8px 20px #10233f18}
+.amazon-setup{border-left:4px solid #e99a28}.flip-setup{border-left:4px solid #2874f0}.meta-setup{border-left:4px solid #7455d8}.social-setup{border-left:4px solid #159b83}.whatsapp-setup{border-left:4px solid #22a66a}
+.setup-footnote{font-size:12px;color:#68758a;margin:14px 0 0;line-height:1.6}
+@media(max-width:600px){.setup-link-grid{grid-template-columns:1fr}.setup-link{min-height:70px}}
 </style>
 
 </head>
@@ -374,6 +381,21 @@ footer{background:var(--admin-navy)}
 Admin access માટે અધિકૃત administrator accountથી Sign In કરો.
 
 </div>
+
+<section class="form-box" id="nextSetupLinks" aria-labelledby="setupLinksTitle">
+  <h2 id="setupLinksTitle">🚀 આગળનાં એકાઉન્ટ અને જાહેરાતનાં કામ</h2>
+  <p style="margin:0 0 14px;color:#52627a">દરેક બટન દબાવતાં સત્તાવાર વેબસાઇટ ખુલશે. OTP, ઈમેલ, પાસવર્ડ અને જરૂરી મંજૂરી તમે જાતે દાખલ કરશો; કોઈ પાસવર્ડ અહીં સાચવાતો નથી.</p>
+  <div class="setup-link-grid">
+    <a class="setup-link amazon-setup" href="https://affiliate-program.amazon.in/home" target="_blank" rel="noopener noreferrer"><strong>✅ Amazon Associates</strong><span>હાલનું Affiliate Dashboard ખોલો ↗</span></a>
+    <a class="setup-link flip-setup" href="https://affiliate.flipkart.com/registerme" target="_blank" rel="noopener noreferrer"><strong>🔍 Flipkart Affiliate</strong><span>એકાઉન્ટ નોંધણી / સ્થિતિ તપાસો ↗</span></a>
+    <a class="setup-link meta-setup" href="https://business.facebook.com/" target="_blank" rel="noopener noreferrer"><strong>⏳ Meta Business Suite</strong><span>Facebook અને Instagram બિઝનેસ સેટઅપ ↗</span></a>
+    <a class="setup-link meta-setup" href="https://adsmanager.facebook.com/" target="_blank" rel="noopener noreferrer"><strong>⏳ Meta Ads Manager</strong><span>જાહેરાત બનાવવાનું ડેશબોર્ડ ↗</span></a>
+    <a class="setup-link social-setup" href="https://www.facebook.com/pages/create/" target="_blank" rel="noopener noreferrer"><strong>⏳ Facebook Page</strong><span>SmartDeal India Page બનાવો ↗</span></a>
+    <a class="setup-link social-setup" href="https://www.instagram.com/accounts/signup/" target="_blank" rel="noopener noreferrer"><strong>⏳ Instagram</strong><span>એકાઉન્ટ / Professional profile ↗</span></a>
+    <a class="setup-link whatsapp-setup" href="https://play.google.com/store/apps/details?id=com.whatsapp.w4b" target="_blank" rel="noopener noreferrer"><strong>⏳ WhatsApp Business</strong><span>સત્તાવાર એપ ખોલો ↗</span></a>
+  </div>
+  <p class="setup-footnote">નોંધ: Amazon એકાઉન્ટ પહેલેથી છે. Flipkart અને Meta એકાઉન્ટની હાલની સ્થિતિ તપાસ્યા પછી જ નવું એકાઉન્ટ બનાવવું—ડુપ્લિકેટ એકાઉન્ટ ન બનાવશો. જાહેરાત Publish કરતા પહેલાં બજેટ અને વિગતો તમારી મંજૂરીથી જ નક્કી થશે.</p>
+</section>
 
 <div id="message" class="message"></div>
 
