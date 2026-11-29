@@ -152,7 +152,7 @@ function card(p){
  const rating=Number(p.rating||0),reviews=Number(p.review_count||0);
  const retailer=a?"amazon":"flipkart",destination=a||f;
  const retailerButtons=(a?'<a class="amazon buy-now" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Buy on Amazon ↗</a>':"")+(f?'<a class="flip buy-now" data-track-retailer="flipkart" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(f)+'">Buy on Flipkart ↗</a>':"");
- return '<article class="card"><a class="photo photo-link" data-track-retailer="'+retailer+'" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(destination)+'" title="Tap photo to shop at retailer">'+(p.featured?'<span class="badge">★ Featured</span>':"")+(im?'<img loading="lazy" src="'+esc(im)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="imgfallback" style="display:none">🛍️<small>Image unavailable</small></div>':'<div class="imgfallback">🛍️<small>Image unavailable</small></div>')+'</a><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<div>'+(a?'<span class="price checkprice">Check live price on Amazon</span>':f?'<span class="price checkprice">Check live price on Flipkart</span>':'<span class="price checkprice">Check retailer price</span>')+'</div><button class="details-btn" data-product-details="'+esc(p.id||"")+'">વિગતો</button><div class="retailers">'+retailerButtons+'</div></div></article>';
+ return '<article class="card"><a class="photo photo-link" data-track-retailer="'+retailer+'" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(destination)+'" title="Tap photo to shop at retailer">'+(p.featured?'<span class="badge">★ Featured</span>':"")+(im?'<img loading="lazy" src="'+esc(im)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="imgfallback" style="display:none">🛍️<small>Image unavailable</small></div>':'<div class="imgfallback">🛍️<small>Image unavailable</small></div>')+'</a><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<button class="details-btn" data-product-details="'+esc(p.id||"")+'">વિગતો</button><div class="retailers">'+retailerButtons+'</div></div></article>';
 }
 function render(){renderCategories();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>'}
 function isCompleteProduct(p){
@@ -259,7 +259,7 @@ function openProductDetails(p){
  document.getElementById("detailTitle").textContent=p.name;
  document.getElementById("detailImage").src=detailPhotoUrls[0]||"";
  document.getElementById("detailThumbs").innerHTML=detailPhotoUrls.map((u,i)=>'<button class="detail-thumb" data-detail-photo="'+i+'"><img src="'+esc(u)+'" alt="Product photo '+(i+1)+'"></button>').join("");
- document.getElementById("detailPrice").innerHTML='<strong class="detail-current">'+(p.amazon?"Check live price on Amazon":p.flipkart?"Check live price on Flipkart":"Check retailer price")+'</strong>';
+ document.getElementById("detailPrice").innerHTML='<strong class="detail-current">વર્તમાન કિંમત અને ઉપલબ્ધતા માટે નીચેના ખરીદી બટન દબાવો.</strong>';
  const rating=Number(p.rating||0),count=Number(p.review_count||0);
  document.getElementById("detailRating").textContent=rating?'★ '+rating.toFixed(1)+(count?' · '+count.toLocaleString('en-IN')+' ratings':''):'Rating/review data is not available in this product record.';
  document.getElementById("detailDescription").textContent=p.description||"Full description is not available in the current product record.";
@@ -449,6 +449,55 @@ footer,.foot strong{color:#fff0c8!important}.foot p,.footlinks{color:#d4d8ed!imp
  #products .photo{background:linear-gradient(135deg,#174b67,#3c3c78,#69416b)!important}
 }
 @media(prefers-reduced-motion:reduce){body{animation:none!important}}
+</style>
+<style id="smartdeal-readable-compact-final">
+:root{--sd-gold:#ffd36b}
+body{color:#f5f7ff!important;background:linear-gradient(130deg,#101f45,#24356c 34%,#4b2866 68%,#174d59) fixed!important}
+.promo{color:#fff4d6!important;background:linear-gradient(90deg,#091b35,#302456,#6a354e)!important}
+.header{background:linear-gradient(100deg,#102b4e,#253b70 62%,#4b2e65)!important}
+.logo{color:#fff!important}.logo span{color:#ffd36b!important}
+.head-actions,.head-actions a{color:#fff0c8!important}
+.nav{background:linear-gradient(90deg,#173457,#293c70,#4c315f)!important;border-top:1px solid #ffffff35!important}
+.navinner,.navinner a{color:#fff!important;opacity:1!important;font-weight:800!important;text-shadow:0 1px 2px #07152b!important}
+.navinner a:hover,.navinner a:focus{color:#ffd36b!important}
+.search{background:#fff!important;border:2px solid #ffd36b!important}
+.search input{background:#fff!important;color:#172235!important}.search input::placeholder{color:#53627a!important;opacity:1!important}
+.search button{background:#ffd36b!important;color:#172235!important}
+.wrap{background:linear-gradient(150deg,#162c50d9,#30265bcc,#153c4dcc)!important;border:0!important}
+.section h2,.section-head h2{color:#fff4d2!important;text-shadow:0 2px 5px #08152b!important}
+.section-head p{color:#e0e8fb!important}.viewall{color:#ffdc83!important}
+#categories{background:linear-gradient(120deg,#173c60,#34316b,#59365e)!important;border:1px solid #8195c5!important}
+#categories .cat{background:linear-gradient(145deg,#18385e,#29386d)!important;border:1px solid #8296c4!important;color:#fff!important}
+#categories .cat b{color:#fff!important}#categories .cat small{color:#e0e8fb!important}
+#categories .caticon{background:linear-gradient(135deg,#ffd36b,#f39b63)!important;color:#243052!important}
+.trust div{background:linear-gradient(135deg,#17385b,#2c356a)!important;border:1px solid #7189b8!important;color:#fff!important}
+#products{background:linear-gradient(130deg,#19385d,#2e326b 55%,#4a315f)!important;border:1px solid #8093c1!important;box-shadow:0 14px 32px #07152b55!important}
+#products .section-head{border-color:#8294bd!important}
+#products .card{background:linear-gradient(155deg,#142b4c,#1d3761 58%,#302d61)!important;border:1px solid #758db9!important;border-top:3px solid #ffd36b!important;box-shadow:0 8px 20px #07152b55!important;border-radius:14px!important}
+#products .photo{height:132px!important;padding:8px!important;background:linear-gradient(145deg,#243f65,#33406f,#453666)!important}
+#products .photo img{max-width:100%;max-height:100%;object-fit:contain!important}
+#products .cardbody{padding:10px 11px 11px!important;background:transparent!important;gap:5px}
+#products .category{color:#ffd36b!important;font-size:10px!important;letter-spacing:.8px}
+#products .card h3{color:#fff!important;font-size:13px!important;line-height:1.35!important;min-height:0!important;margin:2px 0 5px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#products .details-btn{margin-top:1px!important;background:linear-gradient(100deg,#ffd36b,#f3a15d)!important;color:#1d2944!important;border:0!important;border-radius:8px!important;font-weight:800!important;padding:7px 10px!important;cursor:pointer}
+#products .retailers{margin-top:5px!important;gap:6px!important}
+#products .retailers a{font-size:11px!important;padding:8px 5px!important;font-weight:800!important}
+#products .amazon{background:#ffd36b!important;color:#2b2940!important}#products .flip{background:#a9d5ff!important;color:#14345c!important}
+#products .badge{background:#b9f4d6!important;color:#07583e!important}
+#products .affiliate-disclosure{background:#fff0c9!important;color:#392d20!important;border-color:#e4bd66!important}
+#products .affiliate-disclosure strong{color:#231b12!important}
+.empty{background:#203a61!important;color:#fff!important;border-color:#8296c4!important}
+.dealband{background:linear-gradient(110deg,#56385d,#293d70,#174d5b)!important;border:1px solid #8797c0!important;color:#fff!important}
+.dealband h2,.dealband p{color:#fff!important}.dealband a{background:#ffd36b!important;color:#1c2944!important}
+footer{background:linear-gradient(100deg,#091b32,#193c60 60%,#3b2d60)!important;color:#fff!important}
+footer p,.footlinks a,.status{color:#dce6fb!important}
+#productDetails .details-panel,.gallery-panel{background:linear-gradient(145deg,#142b4c,#263665)!important;color:#fff!important;border:1px solid #8ca0cb!important}
+#productDetails .details-header,#productDetails .details-copy,#productDetails .details-copy h3,#productDetails #detailTitle,#productDetails #detailDescription,#productDetails #detailRating,#productDetails #detailFacts,#productDetails .detail-hint{color:#fff!important}
+#productDetails .details-header button{background:#ffd36b!important;color:#1d2944!important}
+#productDetails .detail-current{color:#ffe2a0!important}#productDetails .details-image{background:#253d65!important}
+#productDetails .review-item{color:#e6edff!important}.gallery-head,.gallery-count-label{color:#fff!important}.gallery-main{background:#263d65!important}
+@media(max-width:850px){#products .photo{height:112px!important}#products .cardbody{padding:9px!important}}
+@media(max-width:480px){.navinner{font-size:12px!important;gap:18px!important;padding:11px 13px!important}.navinner a{white-space:nowrap!important}.head-actions{font-size:11px!important}#products .photo{height:100px!important;padding:6px!important}#products .card h3{font-size:12px!important;line-height:1.32!important}#products .retailers{flex-direction:column!important}#products .retailers a{padding:7px 5px!important}#products .details-btn{font-size:11px!important;padding:7px!important}}
 </style>
 </body></html>
 <style>
