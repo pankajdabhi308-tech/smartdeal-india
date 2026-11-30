@@ -68,6 +68,17 @@
 @media(max-width:650px){.deal-reel{height:176px;margin:0 0 18px;border-radius:11px}.reel-image-wrap{left:42%;padding:9px 8px 14px 0}.reel-shade{background:linear-gradient(90deg,#10213c 0%,#10213cf5 40%,#10213c88 67%,transparent 100%)}.reel-copy{max-width:67%;padding:15px 14px;gap:4px}.reel-brand{font-size:8px;letter-spacing:1.4px}.reel-title{font-size:16px}.reel-price{font-size:14px}.reel-retailers{gap:5px}.reel-retailers a{font-size:9px;padding:5px 8px}.reel-note{font-size:9px;max-width:190px}.reel-count{right:7px;bottom:7px}}
 @media(prefers-reduced-motion:reduce){.reel-image-wrap img{transition:none}}
 </style>
+<style id="smartdeal-marketplace-hub">
+.marketplace-hub{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 25px;padding:18px 20px;border:1px solid #d7e3f5;border-radius:16px;background:linear-gradient(110deg,#fff,#eef5ff)}
+.marketplace-copy{display:flex;flex-direction:column;gap:4px;flex:1 1 220px}
+.marketplace-copy strong{font:800 17px Manrope,Arial,sans-serif;color:#17365d}
+.marketplace-copy span,.marketplace-hub small{font-size:11px;color:#62748c}
+.marketplace-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:12px 16px;font-size:12px;font-weight:800;text-decoration:none}
+.amazon-all{background:#ffd37a;color:#593b0b}
+.flipkart-all{background:#dce8f8;color:#426083;opacity:.75;cursor:not-allowed}
+.marketplace-hub small{flex-basis:100%;line-height:1.5}
+@media(max-width:520px){.marketplace-hub{padding:14px}.marketplace-button{flex:1 1 100%}}
+</style>
 </head>
 <body>
 <div class="promo">SMARTDEAL INDIA &nbsp;•&nbsp; <b>Discover deals. Compare offers. Shop smart.</b></div>
@@ -86,6 +97,12 @@
   <div class="reel-copy"><div class="reel-brand">SMARTDEAL INDIA</div><div class="reel-title" id="reelTitle">Best product deals</div><div class="reel-price" id="reelPrice"></div><div class="reel-retailers" id="reelRetailers"></div><div class="reel-note">Compare offers on Amazon &amp; Flipkart</div></div>
   <div class="reel-progress"><span id="reelProgress"></span></div>
   <div class="reel-count" id="reelCount">1 / 6</div>
+ </section>
+ <section class="marketplace-hub" aria-label="Shop all products on marketplaces">
+  <div class="marketplace-copy"><strong>બધા પ્રોડક્ટ્સ એક જ જગ્યાએ શોધો</strong><span>Amazon પર કોઈપણ પ્રોડક્ટ શોધો અને ખરીદો.</span></div>
+  <a class="marketplace-button amazon-all" href="https://www.amazon.in/?tag=smartdealin02-21" target="_blank" rel="noopener noreferrer sponsored">Amazon પર બધા પ્રોડક્ટ્સ જુઓ ↗</a>
+  <button class="marketplace-button flipkart-all" type="button" disabled title="Flipkart affiliate tracking ID and approval are required">Flipkart — મંજૂરી બાકી</button>
+  <small>Amazon Associate link. કમિશન Amazon ના attribution અને eligible-purchase નિયમો મુજબ જ મળે છે. Flipkart બટન સાચો affiliate tracking ID મળ્યા પછી ચાલુ થશે.</small>
  </section>
  <section class="section" id="categories"><div class="section-head"><div><h2>Shop by Category</h2><p>Explore the products you are looking for</p></div><a class="viewall" href="#products">View all →</a></div>
   <div class="cats" id="categoryGrid">
