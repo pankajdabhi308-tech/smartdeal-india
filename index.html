@@ -49,6 +49,25 @@
   }
 }
 </script>
+<style id="smartdeal-reel-style">
+.deal-reel{height:205px;max-width:1200px;margin:0 auto 22px;position:relative;overflow:hidden;border-radius:15px;background:linear-gradient(110deg,#101f37,#145ca3 65%,#e9a13a);color:#fff;isolation:isolate}
+.reel-image-wrap{position:absolute;inset:0 0 0 48%;display:flex;align-items:center;justify-content:center;padding:10px 35px 15px 10px}
+.reel-image-wrap img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 10px 18px #0005);transition:opacity .35s}
+.reel-shade{position:absolute;inset:0;background:linear-gradient(90deg,#10213c 0%,#10213cf5 38%,#10213c88 60%,transparent 100%);z-index:0}
+.reel-copy{position:relative;z-index:1;padding:22px 28px;max-width:58%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.reel-brand{font-size:10px;font-weight:900;letter-spacing:2px;color:#ffd17c}
+.reel-title{font-size:clamp(16px,2.5vw,25px);font-weight:800;line-height:1.15;max-width:540px}
+.reel-price{font-size:17px;font-weight:800;color:#ffca70}
+.reel-retailers{display:flex;gap:7px;margin-top:3px}
+.reel-retailers a{display:inline-block;padding:6px 10px;border-radius:18px;background:#ffb84e;color:#172235;font-size:10px;font-weight:900}
+.reel-retailers a.flip{background:#fff;color:#174a86}
+.reel-note{font-size:10px;color:#e4edfa;margin-top:2px}
+.reel-progress{position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff38;z-index:2}
+.reel-progress span{display:block;height:100%;width:0;background:#ffc15a}
+.reel-count{position:absolute;right:12px;bottom:10px;z-index:2;font-size:10px;color:#fff;background:#0b1c32a8;padding:4px 7px;border-radius:10px}
+@media(max-width:650px){.deal-reel{height:176px;margin:0 0 18px;border-radius:11px}.reel-image-wrap{left:42%;padding:9px 8px 14px 0}.reel-shade{background:linear-gradient(90deg,#10213c 0%,#10213cf5 40%,#10213c88 67%,transparent 100%)}.reel-copy{max-width:67%;padding:15px 14px;gap:4px}.reel-brand{font-size:8px;letter-spacing:1.4px}.reel-title{font-size:16px}.reel-price{font-size:14px}.reel-retailers{gap:5px}.reel-retailers a{font-size:9px;padding:5px 8px}.reel-note{font-size:9px;max-width:190px}.reel-count{right:7px;bottom:7px}}
+@media(prefers-reduced-motion:reduce){.reel-image-wrap img{transition:none}}
+</style>
 </head>
 <body>
 <div class="promo">SMARTDEAL INDIA &nbsp;•&nbsp; <b>Discover deals. Compare offers. Shop smart.</b></div>
@@ -61,9 +80,12 @@
  <nav class="nav"><div class="navinner"><a href="#home">Home</a><a href="#products" data-filter="Mobiles">Mobiles</a><a href="#products" data-filter="Electronics">Electronics</a><a href="#products" data-filter="Fashion">Fashion</a><a href="#products" data-filter="Baby">Baby & Kids</a><a href="#products" data-filter="Featured">Featured Picks</a><a href="./about.html">About</a></div></nav>
 </header>
 <main class="wrap" id="home">
- <section class="hero">
-  <div class="hero-copy"><h1>Shop Smart. Save More.</h1><a class="primary" href="#products">Shop Products →</a></div>
-  <div class="hero-art"><div class="hero-photo" role="img" aria-label="Smart shopping products"></div></div>
+ <section class="deal-reel" id="dealReel" aria-label="SmartDeal India product video slideshow">
+  <div class="reel-image-wrap"><img id="reelImage" alt="SmartDeal India featured product" loading="eager"></div>
+  <div class="reel-shade"></div>
+  <div class="reel-copy"><div class="reel-brand">SMARTDEAL INDIA</div><div class="reel-title" id="reelTitle">Best product deals</div><div class="reel-price" id="reelPrice"></div><div class="reel-retailers" id="reelRetailers"></div><div class="reel-note">Compare offers on Amazon &amp; Flipkart</div></div>
+  <div class="reel-progress"><span id="reelProgress"></span></div>
+  <div class="reel-count" id="reelCount">1 / 6</div>
  </section>
  <section class="section" id="categories"><div class="section-head"><div><h2>Shop by Category</h2><p>Explore the products you are looking for</p></div><a class="viewall" href="#products">View all →</a></div>
   <div class="cats" id="categoryGrid">
@@ -160,7 +182,24 @@ function card(p){
  const retailerButtons=(a?'<a class="amazon buy-now" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Buy on Amazon ↗</a>':"")+(f?'<a class="flip buy-now" data-track-retailer="flipkart" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(f)+'">Buy on Flipkart ↗</a>':"");
  return '<article class="card"><a class="photo photo-link" data-track-retailer="'+retailer+'" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(destination)+'" title="Tap photo to shop at retailer">'+(p.featured?'<span class="badge">★ Featured</span>':"")+(im?'<img loading="lazy" src="'+esc(im)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="imgfallback" style="display:none">🛍️<small>Image unavailable</small></div>':'<div class="imgfallback">🛍️<small>Image unavailable</small></div>')+'</a><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<button class="details-btn" data-product-details="'+esc(p.id||"")+'">વધુ વિગતો</button><div class="retailers">'+retailerButtons+'</div></div></article>';
 }
-function render(){renderCategories();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>'}
+function render(){renderCategories();renderPromoReel();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>'}
+let reelTimer=null,reelIndex=0,reelItems=[];
+function renderPromoReel(){
+ const host=document.getElementById("dealReel");if(!host)return;
+ const usable=allProducts.filter(p=>safeUrl(p.image)&&(safeRetailerUrl(p.amazon,"amazon")||safeRetailerUrl(p.flipkart,"flipkart")));
+ if(!usable.length){host.hidden=true;return;}host.hidden=false;
+ reelItems=usable.slice(0,6);reelIndex=reelIndex%reelItems.length;
+ const p=reelItems[reelIndex],img=document.getElementById("reelImage");
+ img.style.opacity="0";setTimeout(()=>{img.src=safeUrl(p.image);img.alt=p.name;img.style.opacity="1"},160);
+ document.getElementById("reelTitle").textContent=p.name;
+ document.getElementById("reelPrice").textContent=fmt(p.price);
+ const a=safeRetailerUrl(p.amazon,"amazon"),f=safeRetailerUrl(p.flipkart,"flipkart");
+ document.getElementById("reelRetailers").innerHTML=(a?'<a target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Amazon deal ↗</a>':"")+(f?'<a class="flip" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(f)+'">Flipkart deal ↗</a>':"");
+ document.getElementById("reelCount").textContent=(reelIndex+1)+" / "+reelItems.length;
+ const bar=document.getElementById("reelProgress");bar.style.transition="none";bar.style.width="0%";requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition="width 3s linear";bar.style.width="100%"}));
+ if(reelTimer)clearInterval(reelTimer);
+ reelTimer=setInterval(()=>{reelIndex=(reelIndex+1)%reelItems.length;renderPromoReel()},3000);
+}
 function isCompleteProduct(p){
  const hasImage=safeUrl(p.image)||(Array.isArray(p.images)&&p.images.some(value=>safeUrl(value)));
  const hasRetailerLink=safeRetailerUrl(p.amazon,"amazon")||safeRetailerUrl(p.flipkart,"flipkart");
