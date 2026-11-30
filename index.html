@@ -85,6 +85,9 @@
 #products .product-card-link .cardbody{flex:1}
 #products .product-card-link .card-hint{display:block;margin-top:auto;padding-top:12px;color:#8b4d08;font-size:12px;font-weight:800}
 #products .product-video{display:block;width:100%;height:100%;max-height:175px;object-fit:contain;background:#101827}
+#products .photo.has-video{display:flex;flex-direction:column;gap:5px}
+#products .photo.has-video img{height:112px;min-height:0}
+#products .photo.has-video .product-video{height:72px;max-height:72px}
 @media(max-width:650px){#products .product-video{max-height:132px}}
 </style>
 </head>
@@ -154,7 +157,7 @@ function normalize(p){
  let amazon=ensureAmazonAssociateTag(safeRetailerUrl(amazonCandidate,"amazon"));
  const legacyLink=p.affiliate_link||p.link||"";
  if(!amazon&&legacyLink)amazon=ensureAmazonAssociateTag(safeRetailerUrl(legacyLink,"amazon"));
- const video=safeUrl(p.official_video_url||p.video_url||p.product_video_url||p.video||"");
+ const videoCandidate=String(p.video_url||p.product_video_url||p.video||"");const video=videoCandidate.startsWith("https://")?safeUrl(videoCandidate):"";
  return {id:p.id||null,name:p.name||p.product_name||p.title||"Product",price:Number(p.price??p.product_price??0),oldPrice:Number(p.oldPrice??p.old_price??0),image:primaryImage,images,rating:p.rating??p.average_rating??null,review_count:p.review_count??p.reviews_count??null,reviews:p.reviews||[],amazon,video,category:p.category||p.product_category||"Other",description:p.description||"",featured:p.featured===true||p.is_featured===true};
 }
 function categoryMatch(cat,f){if(f==="All"||f==="Featured")return true;const c=String(cat||"").toLowerCase(),x=f.toLowerCase();return c.includes(x)||(x==="baby"&&c.includes("baby"))||(x==="home"&&c.includes("home"))||(x==="accessories"&&c.includes("accessor"))}
@@ -192,10 +195,9 @@ function card(p){
  const im=safeUrl(p.image),url=safeRetailerUrl(p.amazon,"amazon"),video=safeUrl(p.video);
  const rating=Number(p.rating||0),reviews=Number(p.review_count||0);
  if(!url)return "";
- const media=video
-  ?'<video class="product-video" src="'+esc(video)+'" muted autoplay loop playsinline preload="metadata"></video>'
-  :(im?'<img loading="lazy" src="'+esc(im)+'" alt="'+esc(p.name)+'">':'<div class="imgfallback">🛍️<small>Image unavailable</small></div>');
- return '<a class="card product-card-link" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(url)+'" title="Tap anywhere on this product to open Amazon"><div class="photo">'+(p.featured?'<span class="badge">★ Featured</span>':"")+media+'</div><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<span class="card-hint">Amazon પર જોવા અને ખરીદવા ↗</span></div></a>';
+ const imageMarkup=im?'<img loading="lazy" src="'+esc(im)+'" alt="'+esc(p.name)+'">':'<div class="imgfallback">🛍️<small>Image unavailable</small></div>';
+ const media=imageMarkup+(video?'<video class="product-video" src="'+esc(video)+'" muted autoplay loop playsinline preload="metadata"></video>':"");
+ return '<a class="card product-card-link" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(url)+'" title="Tap anywhere on this product to open Amazon"><div class="photo'+(video?" has-video":"")+'">'+(p.featured?'<span class="badge">★ Featured</span>':"")+media+'</div><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<span class="card-hint">Amazon પર જોવા અને ખરીદવા ↗</span></div></a>';
 }
 function render(){renderCategories();renderPromoReel();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>'}
 let reelTimer=null,reelIndex=0,reelItems=[];
@@ -233,7 +235,7 @@ async function load(){
  render();
  if(!allProducts.length) grid.innerHTML='<div class="empty">Connecting to the live product catalogue…</div>';
 
- const selectFields="id,product_name,product_price,old_price,product_image_url,image_urls,amazon_affiliate_link,category,description,is_featured,created_at,is_active";
+ const selectFields="id,product_name,product_price,old_price,product_image_url,image_urls,video_url,amazon_affiliate_link,category,description,is_featured,created_at,is_active";
  const pageSize=500;
  const fetchViaRest=async()=>{
   const base=window.SMARTDEAL_SUPABASE_URL,key=window.SMARTDEAL_SUPABASE_KEY;
