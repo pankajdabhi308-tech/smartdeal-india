@@ -406,6 +406,7 @@ Admin access માટે અધિકૃત administrator accountથી Sign In
 <div class="stat-box">Flipkart Affiliate Links<h2 id="flipkartProducts">0</h2></div>
 <div class="stat-box">Active Products with Images<h2 id="imageProducts">0</h2></div>
 <div class="stat-box">Featured Products<h2 id="featuredProducts">0</h2></div>
+<div class="stat-box">Active Products Needing Price Check<h2 id="priceCheckNeeded">0</h2><small>Never checked or older than 7 days</small></div>
 <div class="stat-box">Categories<h2 id="totalCategories">0</h2></div>
 </div>
 <div class="form-box" id="affiliateDashboard"><h2>💰 Affiliate Income Dashboard</h2><p class="note">આ રિપોર્ટમાં Supabaseના affiliate_commissions રેકોર્ડ દેખાશે. Amazon/Flipkartની વાસ્તવિક કમાણી આપમેળે આવતી નથી; રિપોર્ટ/APIથી દાખલ થયેલા રેકોર્ડ જ અહીં ગણાશે.</p><div class="buttons" style="margin-top:0;margin-bottom:14px"><button class="primary" id="refreshAffiliate" type="button">↻ Refresh Income</button><label style="display:flex;align-items:center;gap:8px">Status<select id="affiliateStatusFilter" style="width:auto;padding:9px"><option value="All">All</option><option value="reported">Reported</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="reversed">Reversed</option></select></label></div><p id="affiliateMessage" role="status" style="margin:8px 0;color:#475569">Loading commission records…</p><div class="affiliate-grid"><div class="affiliate-stat"><span>Records Loaded</span><strong id="affiliateCount">0</strong></div><div class="affiliate-stat"><span>Total Commission</span><strong id="affiliateTotal">₹0.00</strong></div><div class="affiliate-stat"><span>Approved</span><strong id="affiliateApproved">₹0.00</strong></div><div class="affiliate-stat"><span>Paid</span><strong id="affiliatePaid">₹0.00</strong></div></div><div class="affiliate-table-wrap"><table class="affiliate-table"><thead><tr><th>Date</th><th>Retailer</th><th>Product / Order Ref.</th><th>Commission</th><th>Status</th></tr></thead><tbody id="affiliateRows"><tr><td colspan="5">No records loaded.</td></tr></tbody></table></div><small style="display:block;margin-top:10px;color:#64748b">Adminને ઉપલબ્ધ બધા commission records 500-500ની બેચમાં લોડ થાય છે.</small></div>
@@ -654,7 +655,7 @@ async function loadAdminProducts() {
   const rows=[];
   while(true) {
     const {data,error}=await window.smartDealSupabase.from("products")
-      .select("id,product_name,product_price,old_price,product_image_url,image_urls,amazon_affiliate_link,flipkart_affiliate_link,category,description,is_active,is_featured,availability,price_checked_at,created_at")
+      .select("id,product_name,product_price,old_price,product_image_url,image_urls,amazon_affiliate_link,flipkart_affiliate_link,category,description,is_active,is_featured,availability,price_checked_at,source,created_at")
       .order("created_at",{ascending:false})
       .order("id",{ascending:true})
       .range(offset,offset+pageSize-1);
@@ -665,7 +666,7 @@ async function loadAdminProducts() {
     offset+=pageSize;
   }
   liveProducts=rows.map(p=>({
-    id:p.id,name:p.product_name,price:Number(p.product_price),oldPrice:Number(p.old_price||0),image:p.product_image_url||"", images:Array.isArray(p.image_urls)?p.image_urls:[], availability:p.availability||"unknown", priceCheckedAt:p.price_checked_at||null,
+    id:p.id,name:p.product_name,price:Number(p.product_price),oldPrice:Number(p.old_price||0),image:p.product_image_url||"", images:Array.isArray(p.image_urls)?p.image_urls:[], availability:p.availability||"unknown", priceCheckedAt:p.price_checked_at||null, source:p.source||"manual",
     amazon:safeRetailerUrl(p.amazon_affiliate_link,"amazon"),flipkart:safeRetailerUrl(p.flipkart_affiliate_link,"flipkart"),
     category:p.category||"Other",description:p.description||"",featured:p.is_featured===true,
     active:p.is_active!==false
@@ -698,15 +699,30 @@ async function saveProductToDatabase(product) {
   if((product.amazon&&!amazon)||(product.flipkart&&!flipkart)||(!amazon&&!flipkart)) {
     throw new Error("Use HTTPS affiliate links from Amazon or Flipkart official domains only.");
   }
+  const existing=editingId ? liveProducts.find(p=>p.id===editingId) : null;
+  const verificationChanged=Boolean(editingId) && (
+    !existing ||
+    Number(existing.price)!==Number(product.price) ||
+    existing.amazon!==amazon ||
+    existing.flipkart!==flipkart
+  );
   const row={
     product_name:product.name, product_price:product.price, old_price:product.oldPrice||null, product_image_url:product.image, image_urls:product.images||[], availability:product.availability||"unknown",
     amazon_affiliate_link:amazon||null, flipkart_affiliate_link:flipkart||null,
     category:product.category, description:product.description||null, is_active:true,
-    is_featured:product.featured, source:"manual", updated_at:new Date().toISOString()
+    is_featured:product.featured, updated_at:new Date().toISOString()
   };
   let query;
-  if(editingId) query=window.smartDealSupabase.from("products").update(row).eq("id",editingId);
-  else query=window.smartDealSupabase.from("products").insert(row);
+  if(editingId) {
+    // A changed price or retailer destination invalidates the previous verification timestamp.
+    if(verificationChanged) row.price_checked_at=null;
+    // Preserve the original source (manual/Amazon/Flipkart) when editing an imported product.
+    query=window.smartDealSupabase.from("products").update(row).eq("id",editingId);
+  } else {
+    row.source="manual";
+    row.price_checked_at=null;
+    query=window.smartDealSupabase.from("products").insert(row);
+  }
   const {error}=await query;
   if(error) throw error;
   await loadAdminProducts();
@@ -837,12 +853,18 @@ function updateStats() {
   const products = getProducts();
   const active = products.filter(p => p.active !== false);
   const countLinks = key => active.filter(p => String(p[key] || "").trim()).length;
+  const freshnessWindowMs = 7 * 24 * 60 * 60 * 1000;
+  const needsPriceCheck = active.filter(p => {
+    const checkedAt = p.priceCheckedAt ? Date.parse(p.priceCheckedAt) : NaN;
+    return !Number.isFinite(checkedAt) || Date.now() - checkedAt > freshnessWindowMs;
+  }).length;
   document.getElementById("totalProducts").textContent = products.length;
   document.getElementById("activeProducts").textContent = active.length.toLocaleString("en-IN");
   document.getElementById("amazonProducts").textContent = countLinks("amazon");
   document.getElementById("flipkartProducts").textContent = countLinks("flipkart");
   document.getElementById("imageProducts").textContent = active.filter(p => String(p.image || "").trim()).length.toLocaleString("en-IN");
   document.getElementById("featuredProducts").textContent = active.filter(p => p.featured === true).length;
+  document.getElementById("priceCheckNeeded").textContent = needsPriceCheck.toLocaleString("en-IN");
   const categories = [...new Set(active.map(p => p.category).filter(Boolean))];
   document.getElementById("totalCategories").textContent = categories.length;
 }
@@ -1079,6 +1101,27 @@ function renderProducts() {
 
     price.textContent = "Price: ₹" + product.price;
 
+    const checkedAt = product.priceCheckedAt ? Date.parse(product.priceCheckedAt) : NaN;
+    const ageDays = Number.isFinite(checkedAt)
+      ? Math.max(0, Math.floor((Date.now() - checkedAt) / (24 * 60 * 60 * 1000)))
+      : null;
+    const priceCheck = document.createElement("p");
+    priceCheck.style.fontSize = "12px";
+    priceCheck.style.margin = "6px 0";
+    if(ageDays===null) {
+      priceCheck.textContent = "⚠️ Price verification not recorded";
+      priceCheck.style.color = "#b45309";
+    } else if(ageDays>7) {
+      priceCheck.textContent = "⚠️ Last price check: " + ageDays + " days ago";
+      priceCheck.style.color = "#b45309";
+    } else {
+      priceCheck.textContent = "✓ Price checked " + ageDays + " days ago";
+      priceCheck.style.color = "#168b45";
+    }
+
+    const source = document.createElement("p");
+    source.textContent = "Source: " + (product.source || "manual");
+
     const category = document.createElement("p");
 
     category.textContent = "Category: " + (product.category || "-");
@@ -1118,6 +1161,10 @@ function renderProducts() {
     card.appendChild(title);
 
     card.appendChild(price);
+
+    card.appendChild(priceCheck);
+
+    card.appendChild(source);
 
     card.appendChild(category);
 
