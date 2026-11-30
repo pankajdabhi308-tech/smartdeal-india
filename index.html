@@ -286,60 +286,55 @@ document.getElementById("detailImageWrap").addEventListener("click",()=>{if(!det
 document.getElementById("detailClose").addEventListener("click",()=>{document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";});
 document.getElementById("productDetails").addEventListener("click",e=>{if(e.target.id==="productDetails"){document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";}});
 
-// Privacy-conscious first-party analytics: anonymous visitor UUID, page views and retailer clicks.
+// Privacy-conscious first-party analytics. Public writes go through a rate-limited Edge Function.
+function analyticsVisitorId(){
+ try{
+  let id=localStorage.getItem("smartdealVisitorId");
+  if(id&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))return id;
+  id=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==="x"?r:(r&3|8)).toString(16)});
+  localStorage.setItem("smartdealVisitorId",id);
+  return id;
+ }catch(e){
+  return crypto.randomUUID?crypto.randomUUID():null;
+ }
+}
+async function sendAnalyticsEvent(payload){
+ const base=window.SMARTDEAL_SUPABASE_URL,key=window.SMARTDEAL_SUPABASE_KEY;
+ if(!base||!key)return;
+ const response=await fetch(base.replace(/\/+$/,"")+"/functions/v1/record-analytics",{
+  method:"POST",
+  headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+  body:JSON.stringify(payload),
+  keepalive:true,
+  credentials:"omit",
+  mode:"cors"
+ });
+ if(!response.ok)console.warn("Analytics event not saved: HTTP "+response.status);
+}
 async function recordVisit(){
  try{
-  if(!window.smartDealSupabase) return;
+  if(!window.smartDealSupabase)return;
   await window.smartDealSupabaseReady;
-  let visitorId=localStorage.getItem("smartdealVisitorId");
-  if(!visitorId){
-   visitorId=(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==="x"?r:(r&3|8)).toString(16)}));
-   localStorage.setItem("smartdealVisitorId",visitorId);
-  }
-  const {error}=await window.smartDealSupabase.from("site_visits").insert({
-   visitor_id:visitorId,page_url:location.href,referrer:document.referrer||null,user_agent:navigator.userAgent
-  });
-  if(error) console.warn("Visit analytics not saved:",error.message);
+  const visitorId=analyticsVisitorId();
+  if(!visitorId)return;
+  await sendAnalyticsEvent({event:"page_view",visitor_id:visitorId,page_url:location.href,referrer:document.referrer||null});
  }catch(e){console.warn("Visit analytics unavailable:",e.message)}
 }
-// Keep retailer navigation immediate while asking the browser to finish analytics
-// after this page opens the retailer in a new tab.
 document.addEventListener("click",e=>{
  const link=e.target.closest("a[data-track-retailer]");
- if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+ if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  const retailer=link.dataset.trackRetailer;
- if(!["amazon","flipkart"].includes(retailer)) return;
- const base=window.SMARTDEAL_SUPABASE_URL,key=window.SMARTDEAL_SUPABASE_KEY;
- if(!base||!key) return;
- const payload={
+ if(!["amazon","flipkart"].includes(retailer))return;
+ const visitorId=analyticsVisitorId();
+ if(!visitorId)return;
+ sendAnalyticsEvent({
+  event:"affiliate_click",
+  visitor_id:visitorId,
   product_id:link.dataset.productId||null,
   retailer,
   page_url:location.href,
-  referrer:document.referrer||null,
-  user_agent:navigator.userAgent
- };
- try{
-  // A small keepalive request survives the normal unload caused by retailer navigation.
-  // The publishable key is browser-safe; RLS limits this endpoint to the insert policy.
-  const request=fetch(base.replace(/\/+$/,"")+"/rest/v1/affiliate_clicks",{
-   method:"POST",
-   headers:{
-    apikey:key,
-    Authorization:"Bearer "+key,
-    "Content-Type":"application/json",
-    Prefer:"return=minimal"
-   },
-   body:JSON.stringify(payload),
-   keepalive:true,
-   credentials:"omit",
-   mode:"cors"
-  });
-  request.then(response=>{
-   if(!response.ok) console.warn("Affiliate click not saved: HTTP "+response.status);
-  }).catch(error=>console.warn("Affiliate click analytics unavailable:",error.message));
- }catch(error){
-  console.warn("Affiliate click analytics could not be queued:",error.message);
- }
+  referrer:document.referrer||null
+ }).catch(error=>console.warn("Affiliate click analytics unavailable:",error.message));
 },true);
 recordVisit();
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();activeFilter="All";render();document.getElementById("products").scrollIntoView({behavior:"smooth"})});document.getElementById("searchInput").addEventListener("input",render);
