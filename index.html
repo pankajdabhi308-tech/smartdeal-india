@@ -2,8 +2,8 @@
 <html lang="en-IN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SmartDeal India — Shop Mobiles, Electronics, Fashion & Featured Products</title>
-<meta name="description" content="Discover popular products, compare Amazon and Flipkart retailer offers, and shop smarter with SmartDeal India. Check the retailer for current price and availability.">
+<title>SmartDeal India — Amazon Product Photos & Videos</title>
+<meta name="description" content="Discover Amazon products with product photos, videos and affiliate shopping links.">
 <meta name="theme-color" content="#10233f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -128,7 +128,7 @@ function safeRetailerUrl(value,retailer){
   const url=new URL(normalized);
   if(url.protocol!=="https:"||url.username||url.password||url.port)return "";
   const host=url.hostname.toLowerCase().replace(/\.$/,"");
-  const allowed=retailer==="amazon"?["amazon.in","amazon.co.in","link.amazon","amzn.in","amzn.to"]:retailer==="flipkart"?["flipkart.com"]:[];
+  const allowed=retailer==="amazon"?["amazon.in","amazon.co.in","link.amazon","amzn.in","amzn.to"]:[];
   return allowed.some(domain=>host===domain||host.endsWith("."+domain))?url.href:"";
  }catch{return "";}
 }
@@ -233,7 +233,7 @@ async function load(){
  render();
  if(!allProducts.length) grid.innerHTML='<div class="empty">Connecting to the live product catalogue…</div>';
 
- const selectFields="id,product_name,product_price,old_price,product_image_url,image_urls,amazon_affiliate_link,flipkart_affiliate_link,category,description,is_featured,created_at,is_active";
+ const selectFields="id,product_name,product_price,old_price,product_image_url,image_urls,amazon_affiliate_link,category,description,is_featured,created_at,is_active";
  const pageSize=500;
  const fetchViaRest=async()=>{
   const base=window.SMARTDEAL_SUPABASE_URL,key=window.SMARTDEAL_SUPABASE_KEY;
@@ -326,8 +326,8 @@ function openProductDetails(p){
  document.getElementById("detailFacts").innerHTML='<div class="detail-fact"><b>કેટેગરી</b><span>'+esc(p.category||"Other")+'</span></div><div class="detail-fact"><b>પ્રોડક્ટ</b><span>'+esc(p.name||"")+'</span></div><div class="detail-fact"><b>વર્ણન / સ્પેસિફિકેશન</b><span>'+esc(p.description||"માહિતી ઉપલબ્ધ નથી")+'</span></div>';
  const reviews=Array.isArray(p.reviews)?p.reviews:[];
  document.getElementById("detailReviews").innerHTML=reviews.length?'<h3>Customer reviews</h3>'+reviews.slice(0,5).map(r=>'<p class="review-item">★ '+esc(r.rating||"")+' '+esc(r.title||"")+'<br>'+esc(r.text||r.body||"")+'</p>').join(""):'<p class="review-item">Verified review text is not stored here. View retailer page for current customer reviews.</p>';
- const a=safeRetailerUrl(p.amazon,"amazon"),f=safeRetailerUrl(p.flipkart,"flipkart");
- document.getElementById("detailBuy").innerHTML=(a?'<a class="amazon" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Buy on Amazon ↗</a>':'')+(f?'<a class="flip" data-track-retailer="flipkart" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(f)+'">Buy on Flipkart ↗</a>':'');
+ const a=safeRetailerUrl(p.amazon,"amazon");
+ document.getElementById("detailBuy").innerHTML=a?'<a class="amazon" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Amazon પર પ્રોડક્ટ જુઓ ↗</a>':"";
  document.getElementById("productDetails").classList.add("open");document.body.style.overflow="hidden";
 }
 document.addEventListener("click",e=>{
