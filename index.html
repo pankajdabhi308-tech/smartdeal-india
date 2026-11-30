@@ -75,7 +75,6 @@
 .marketplace-copy span,.marketplace-hub small{font-size:11px;color:#62748c}
 .marketplace-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:12px 16px;font-size:12px;font-weight:800;text-decoration:none}
 .amazon-all{background:#ffd37a;color:#593b0b}
-.flipkart-all{background:#dce8f8;color:#426083;opacity:.75;cursor:not-allowed}
 .marketplace-hub small{flex-basis:100%;line-height:1.5}
 @media(max-width:520px){.marketplace-hub{padding:14px}.marketplace-button{flex:1 1 100%}}
 </style>
@@ -201,23 +200,7 @@ function card(p){
 }
 function render(){renderCategories();renderPromoReel();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>'}
 let reelTimer=null,reelIndex=0,reelItems=[];
-function renderPromoReel(){
- const host=document.getElementById("dealReel");if(!host)return;
- const usable=allProducts.filter(p=>safeUrl(p.image)&&(safeRetailerUrl(p.amazon,"amazon")||safeRetailerUrl(p.flipkart,"flipkart")));
- if(!usable.length){host.hidden=true;return;}host.hidden=false;
- reelItems=usable.slice(0,6);reelIndex=reelIndex%reelItems.length;
- const p=reelItems[reelIndex],img=document.getElementById("reelImage");
- img.style.opacity="0";setTimeout(()=>{img.src=safeUrl(p.image);img.alt=p.name;img.style.opacity="1"},160);
- document.getElementById("reelTitle").textContent=p.name;
- document.getElementById("reelPrice").textContent=fmt(p.price);
- const a=safeRetailerUrl(p.amazon,"amazon"),f=safeRetailerUrl(p.flipkart,"flipkart");
- document.getElementById("reelRetailers").innerHTML=(a?'<a target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Amazon deal ↗</a>':"")+(f?'<a class="flip" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(f)+'">Flipkart deal ↗</a>':"");
- document.getElementById("reelCount").textContent=(reelIndex+1)+" / "+reelItems.length;
- const bar=document.getElementById("reelProgress");bar.style.transition="none";bar.style.width="0%";requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition="width 3s linear";bar.style.width="100%"}));
- if(reelTimer)clearInterval(reelTimer);
- reelTimer=setInterval(()=>{reelIndex=(reelIndex+1)%reelItems.length;renderPromoReel()},3000);
-}
-function isCompleteProduct(p){
+function renderPromoReel(){}\nfunction isCompleteProduct(p){
  const hasImage=safeUrl(p.image)||(Array.isArray(p.images)&&p.images.some(value=>safeUrl(value)));
  const hasRetailerLink=safeRetailerUrl(p.amazon,"amazon");
  return Boolean(String(p.name||"").trim()&&Number.isFinite(Number(p.price))&&Number(p.price)>0&&hasImage&&hasRetailerLink);
