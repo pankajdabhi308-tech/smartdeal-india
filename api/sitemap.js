@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
         is_active: "eq.true",
         product_price: "gt.0",
         product_image_url: "not.is.null",
-        order: "created_at.desc",
+        order: "created_at.desc,id.asc",
         limit: String(pageSize),
         offset: String(offset)
       });
