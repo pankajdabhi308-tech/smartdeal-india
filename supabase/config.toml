@@ -1,0 +1,10 @@
+project_id = "qqkhbhiacrieqzyhqwyc"
+
+[functions.connect-all]
+verify_jwt = false
+
+[functions.follow-smartdeal]
+verify_jwt = false
+
+[functions.record-analytics]
+verify_jwt = false
