@@ -8,9 +8,7 @@ const esc = (v = "") => String(v).replace(/[&<>"']/g, c => ({
 const safeLink = (value, retailer) => {
   try {
     const u = new URL(value);
-    const hosts = retailer === "amazon"
-      ? ["amazon.in","amazon.co.in","link.amazon","amzn.in","amzn.to"]
-      : ["flipkart.com"];
+    const hosts = ["amazon.in","amazon.co.in","link.amazon","amzn.in","amzn.to"];
     if (u.protocol !== "https:" || u.username || u.password || u.port) return "";
     return hosts.some(h => u.hostname === h || u.hostname.endsWith("." + h)) ? u.href : "";
   } catch { return ""; }
@@ -26,7 +24,7 @@ module.exports = async (req, res) => {
   try {
     const endpoint = new URL(SUPABASE_URL + "/rest/v1/products");
     endpoint.search = new URLSearchParams({
-      select: "id,product_name,product_price,product_image_url,amazon_affiliate_link,flipkart_affiliate_link,category,description,is_active",
+      select: "id,product_name,product_price,product_image_url,amazon_affiliate_link,category,description,video_url,is_active",
       id: "eq." + id,
       is_active: "eq.true",
       limit: "1"
@@ -39,11 +37,11 @@ module.exports = async (req, res) => {
       res.status(404).send("Product not found"); return;
     }
     const amazon = safeLink(p.amazon_affiliate_link, "amazon");
-    const flipkart = safeLink(p.flipkart_affiliate_link, "flipkart");
-    if (!amazon && !flipkart) { res.status(404).send("Product not found"); return; }
+    if (!amazon) { res.status(404).send("Product not found"); return; }
     const name = String(p.product_name);
     const price = Number(p.product_price);
     const image = String(p.product_image_url);
+    const video = typeof p.video_url === "string" && /^https:\/\//i.test(p.video_url) ? p.video_url : "";
     const canonical = SITE + "/product/" + p.id;
     const description = String(p.description || (name + " price, product details and available retailer offers on SmartDeal India. Prices may change; check the retailer for the latest offer."));
     const schema = {
@@ -58,10 +56,7 @@ module.exports = async (req, res) => {
         "url":canonical
       }
     };
-    const buttons = [
-      amazon ? '<a class="amazon" href="' + esc(amazon) + '" target="_blank" rel="sponsored nofollow noopener">Check on Amazon ↗</a>' : "",
-      flipkart ? '<a class="flip" href="' + esc(flipkart) + '" target="_blank" rel="sponsored nofollow noopener">Check on Flipkart ↗</a>' : ""
-    ].join("");
+    const buttons = '<a class="amazon" href="' + esc(amazon) + '" target="_blank" rel="sponsored nofollow noopener">Check on Amazon ↗</a>';
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.status(200).send(`<!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -83,14 +78,14 @@ img{width:100%;height:360px;object-fit:contain;background:#fff}
 h1{font-size:28px;line-height:1.25}.price{font-size:27px;font-weight:800;color:#172235;margin:18px 0}
 .category{color:#64748b;font-size:13px}.desc{line-height:1.65;color:#46546a}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.actions a{padding:13px 17px;border-radius:9px;text-decoration:none;font-weight:bold}
-.amazon{background:#ffcf69;color:#172235}.flip{background:#e8f1ff;color:#1559b5}
+.amazon{background:#ffcf69;color:#172235}
 .note{font-size:12px;color:#64748b;line-height:1.5;margin-top:22px}
 @media(max-width:680px){article{grid-template-columns:1fr;padding:15px}img{height:260px}h1{font-size:23px}}
 </style></head><body><header><a href="/">SmartDeal India</a></header>
 <main><div class="crumb"><a href="/" style="color:#1769e0">Home</a> › ${esc(p.category || "Products")} › ${esc(name)}</div>
-<article><div><img src="${esc(image)}" alt="${esc(name)}" loading="eager"></div><div>
+<article><div><img src="${esc(image)}" alt="${esc(name)}" loading="eager">${video ? '<video src="' + esc(video) + '" controls muted playsinline preload="metadata" style="width:100%;max-height:260px;object-fit:contain;margin-top:12px"></video>' : ""}</div><div>
 <div class="category">${esc(p.category || "Products")}</div><h1>${esc(name)}</h1>
-<div class="price">Check current price on ${amazon ? "Amazon" : "Flipkart"}</div>
+<div class="price">Check current price on Amazon</div>
 <p class="desc">${esc(description)}</p><div class="actions">${buttons}</div>
 <p class="note">Affiliate disclosure: SmartDeal India may earn a commission from qualifying retailer purchases at no extra cost to you. The displayed price may change. Confirm the latest price, availability, delivery and product details on the retailer's website before buying.</p>
 </div></article></main></body></html>`);
