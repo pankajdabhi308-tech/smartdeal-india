@@ -106,16 +106,114 @@
 @media(max-width:850px){#products .products{grid-template-columns:repeat(3,minmax(0,1fr))}.sd-slide{grid-template-columns:1.1fr .9fr}.sd-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.sd-showcase{height:190px;border-radius:15px;margin-bottom:17px}.sd-slide{grid-template-columns:1.15fr .85fr;padding:16px 14px}.sd-slide h1{font-size:21px}.sd-slide p{font-size:10px;line-height:1.35}.sd-slide img{max-height:135px}.sd-kicker{font-size:8px}.sd-dots{bottom:8px;left:14px}#products .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#products .photo{height:140px!important;min-height:140px!important}.sd-related-grid{grid-template-columns:1fr}.details-panel{max-height:96vh}}
 @media(prefers-reduced-motion:reduce){.sd-slide{transition:none}}
-</style></head>
+</style>
+<style id="smartdeal-reference-homepage">
+:root{--sd-navy:#06183d;--sd-blue:#0876e8;--sd-yellow:#ffc400}
+body{background:#f2f4fb!important;font-family:Arial, sans-serif!important;color:#101b34}
+.sd-header{background:#06183d!important;box-shadow:none!important}
+.sd-header .headrow{max-width:1500px;min-height:88px;padding:10px 24px;gap:22px}
+.sd-logo{display:flex;align-items:center;gap:14px;color:#fff!important;white-space:normal}
+.sd-bag{display:grid;place-items:center;width:55px;height:62px;border-radius:12px 12px 17px 17px;background:#ffc400;color:#06183d;font-size:32px;font-weight:900;box-shadow:inset 0 0 0 3px #e9a900}
+.sd-brand{font:800 clamp(20px,3vw,38px)/1.05 Manrope,Arial,sans-serif;letter-spacing:-1px}
+.sd-brand em{font-style:normal;color:#ffc400}
+.sd-brand small{display:block;color:#fff;font:700 13px Arial,sans-serif;letter-spacing:0;margin-top:5px}
+.sd-amazon-word{margin-left:auto;color:white;font:800 clamp(25px,4vw,44px) Arial,sans-serif;letter-spacing:-2px;white-space:nowrap}
+.sd-amazon-word:after{content:"";display:block;width:68%;height:7px;border-bottom:4px solid #ffad22;border-radius:50%;margin:-5px auto 0;transform:rotate(-5deg)}
+.sd-search{flex:0 0 54px;width:54px;height:54px;border:0;border-radius:12px;background:#ffc400;overflow:hidden}
+.sd-search input{display:none}
+.sd-search button{width:100%;padding:0;background:#ffc400;color:#06183d;font-size:34px;line-height:1;cursor:pointer}
+.sd-header .nav{background:#0b2856;border:0}
+.sd-header .navinner{max-width:1500px;justify-content:center;color:white;padding:10px 20px}
+.sd-header .nav a{color:#fff;font-weight:700}
+.wrap{max-width:1500px;padding:0 16px 25px;background:transparent!important;border:0!important}
+#sdShowcase{height:clamp(145px,22vw,230px)!important;margin:0 -16px 16px!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(105deg,#6514db 0%,#0876ed 52%,#5425c8 100%)!important}
+#sdShowcase:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 50%,#fff3 0 2px,transparent 3px),linear-gradient(90deg,#6011d8aa,transparent 55%,#4612a899);pointer-events:none;z-index:1}
+.sd-slide{grid-template-columns:1.1fr .9fr;padding:18px clamp(20px,5vw,65px)!important}
+.sd-slide-copy{max-width:600px}
+.sd-kicker{font-size:clamp(9px,1.2vw,13px)!important;color:#ffe36b!important}
+.sd-slide h1{font-size:clamp(22px,4.3vw,48px)!important;line-height:1.04!important;margin:8px 0!important;text-shadow:0 2px 8px #1a145c66}
+.sd-slide p{font-size:clamp(10px,1.3vw,14px)!important;color:#fff!important}
+.sd-slide img{max-height:200px!important;filter:drop-shadow(0 12px 15px #1118)}
+.sd-dots{z-index:4}
+#categories{margin:0 -16px 18px!important;padding:12px 16px!important;border:0!important;border-radius:0!important;background:#fff!important}
+#categories .section-head{display:none}
+#categoryGrid{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#categoryGrid::-webkit-scrollbar{display:none}
+#categoryGrid .cat{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:10px 16px;border:1px solid #d9dfeb;border-radius:28px;background:#fff;box-shadow:none;white-space:nowrap}
+#categoryGrid .caticon{width:32px;height:32px;margin:0;border-radius:50%;font-size:20px;background:#f0f2f7!important}
+#categoryGrid .cat b{font-size:13px;color:#121b32}
+#categoryGrid .cat small{display:none}
+#categoryProductSections{display:none!important}
+#products{margin:0 -16px!important;padding:12px 14px 22px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#products .section-head{margin:0 2px 12px!important}
+#products .section-head h2{font-size:20px!important}
+#products .section-head p,#products .viewall{display:none}
+#products .affiliate-disclosure{font-size:10px!important;margin:0 2px 12px!important;padding:7px 9px!important;border-radius:8px}
+#products .products{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+#products .card{border:1px solid #d8deeb!important;border-radius:13px!important;padding:0!important;overflow:hidden;box-shadow:0 2px 6px #14264a18!important;background:#fff!important;min-width:0}
+#products .photo{height:auto!important;min-height:0!important;aspect-ratio:1/1!important;padding:7px!important;background:#eef3fc!important;position:relative;overflow:hidden}
+#products .photo img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important}
+#products .photo .badge{left:7px;top:7px;background:#ed174c!important;color:#fff!important;border-radius:5px;padding:4px 7px;font-size:10px}
+#products .photo:before{content:"amazon";position:absolute;right:7px;top:7px;z-index:3;color:#07172f;font-size:14px;font-weight:900;text-shadow:0 1px #fff}
+#products .photo.has-video:after{content:"▶";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid white;background:#07172fc9;color:#fff;font-size:23px;padding-left:3px;box-shadow:0 2px 8px #0006}
+#products .photo .product-video{display:none!important}
+#products .cardbody{display:none!important}
+#products .card{cursor:pointer}
+.sd-bottom-ad{margin:10px 0 0;background:linear-gradient(105deg,#071a4b,#123ba0 58%,#0874d9);color:#fff;min-height:145px;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:15px;overflow:hidden;position:relative}
+.sd-cart{font-size:54px;color:#ffc400}
+.sd-bottom-ad strong{font:800 clamp(25px,4vw,44px)/1.02 Manrope,Arial,sans-serif}
+.sd-bottom-ad strong b{color:#ffd21d}
+.sd-amazon-pill{background:#ffd52d;color:#111b31;border-radius:60px;padding:13px 26px;text-align:center;font-size:15px;font-weight:700;transform:rotate(-3deg)}
+.sd-amazon-pill b{display:block;font-size:25px}
+.sd-spark{font-size:40px;color:#ffb8d4}
+.sd-trustbar{background:#06183d;color:#fff;display:flex;align-items:center;justify-content:space-around;gap:12px;padding:14px 12px;font-size:13px;font-weight:800}
+.sd-trustbar i{height:24px;border-left:2px solid #fff8}
+.trust{display:none!important}
+footer{background:#06183d!important}
+@media(max-width:700px){
+ .sd-header .headrow{min-height:72px;padding:8px 12px;gap:10px}
+ .sd-bag{width:39px;height:45px;font-size:23px}
+ .sd-brand{font-size:20px}
+ .sd-brand small{font-size:9px}
+ .sd-amazon-word{font-size:24px;letter-spacing:-1px}
+ .sd-search{flex-basis:42px;width:42px;height:42px}
+ .sd-search button{font-size:28px}
+ .sd-header .navinner{justify-content:flex-start;gap:18px;font-size:11px;padding:9px 12px}
+ #sdShowcase{height:160px!important;margin-left:-12px!important;margin-right:-12px!important}
+ .sd-slide{grid-template-columns:1.15fr .85fr;padding:12px!important}
+ .sd-slide h1{font-size:20px!important}
+ .sd-slide p{font-size:9px!important;line-height:1.3}
+ .sd-slide img{max-height:125px!important}
+ #categories{margin-left:-12px!important;margin-right:-12px!important;padding:10px 12px!important}
+ #categoryGrid .cat{padding:7px 11px;gap:6px}
+ #categoryGrid .caticon{width:27px;height:27px;font-size:17px}
+ #categoryGrid .cat b{font-size:11px}
+ #products{margin-left:-12px!important;margin-right:-12px!important;padding:10px 9px 17px!important}
+ #products .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #products .photo{padding:6px!important}
+ #products .photo .badge{font-size:9px}
+ #products .photo:before{font-size:12px}
+ #products .photo.has-video:after{width:42px;height:42px;font-size:20px}
+ .sd-bottom-ad{min-height:112px;padding:12px;gap:8px}
+ .sd-cart{font-size:34px}
+ .sd-bottom-ad strong{font-size:24px}
+ .sd-amazon-pill{padding:9px 13px;font-size:11px}
+ .sd-amazon-pill b{font-size:19px}
+ .sd-trustbar{flex-wrap:wrap;font-size:10px;padding:10px 7px;gap:8px}
+ .sd-trustbar i{height:16px}
+}
+@media(max-width:370px){.sd-brand{font-size:17px}.sd-amazon-word{font-size:20px}.sd-cart{display:none}}
+</style>
+
+</head>
 <body>
-<div class="promo">SMARTDEAL INDIA &nbsp;•&nbsp; <b>Amazon products. Photos. Videos. Shop smart.</b></div>
-<header class="header">
+<header class="header sd-header">
  <div class="headrow">
-  <a class="logo" href="./">SmartDeal <span>India</span></a>
-  <form class="search" id="searchForm"><input id="searchInput" placeholder="Search mobiles, earbuds, fashion and more..." aria-label="Search products"><button>Search</button></form>
-  <div class="head-actions"><a href="#categories">☷ Categories</a><a href="#products" data-filter="Featured">★ Featured Picks</a></div>
+  <a class="logo sd-logo" href="./"><span class="sd-bag">▣</span><span class="sd-brand">SmartDeal <em>India</em><small>Discover Best Deals on Amazon</small></span></a>
+  <a class="sd-amazon-word" href="https://www.amazon.in/?tag=smartdealin02-21" target="_blank" rel="noopener">amazon</a>
+  <form class="search sd-search" id="searchForm"><input id="searchInput" placeholder="Search Amazon products..." aria-label="Search products"><button aria-label="Search">⌕</button></form>
  </div>
- <nav class="nav"><div class="navinner"><a href="#home">Home</a><a href="#products" data-filter="Mobiles">Mobiles</a><a href="#products" data-filter="Electronics">Electronics</a><a href="#products" data-filter="Fashion">Fashion</a><a href="#products" data-filter="Baby">Baby & Kids</a><a href="#products" data-filter="Featured">Featured Picks</a><a href="./about.html">About</a></div></nav>
+ <nav class="nav"><div class="navinner"><a href="#home">Home</a><a href="#products" data-filter="Mobiles">Mobiles</a><a href="#products" data-filter="Electronics">Electronics</a><a href="#products" data-filter="Fashion">Fashion</a><a href="#products" data-filter="Baby">Baby & Kids</a><a href="./about.html">About</a></div></nav>
 </header>
 <main class="wrap" id="home"><section class="sd-showcase" id="sdShowcase" aria-label="Featured product slideshow"><div id="sdSlides"></div><div class="sd-dots" id="sdDots"></div></section>
  
@@ -131,6 +229,8 @@
   <div class="products" id="productGrid"><div class="empty">Loading products…</div></div></section>
  
 </main>
+<section class="sd-bottom-ad"><div class="sd-cart">🛒</div><div><strong>Shop Smart<br><b>Save More</b></strong></div><div class="sd-amazon-pill">Only on <b>amazon</b></div><span class="sd-spark">✦</span></section>
+<div class="sd-trustbar"><span>🛡️ 100% Secure</span><i></i><span>⚡ Best Deals</span><i></i><span>❤️ Trusted Shopping</span><i></i><span>SmartDeal India ♥</span></div>
 <footer id="footer"><div class="foot"><div><strong>SmartDeal India</strong><p>Helping shoppers discover Amazon products through product photos, official videos and affiliate links. Prices and availability may change on Amazon.</p><div class="status" id="loadStatus">Storefront preview • Product feed loading</div></div><div class="footlinks"><a href="#home">Home</a><a href="#categories">Categories</a><a href="#products">Products</a><a href="./about.html">About</a><a href="./contact.html">Contact</a></div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
 <div id="productDetails" class="details-overlay"><section class="details-panel"><header class="details-header"><strong id="detailTitle"></strong><button id="detailClose" aria-label="Close">✕</button></header><div class="details-layout"><div><div class="details-image" id="detailImageWrap"><img id="detailImage" alt="Product photo"></div><div id="detailThumbs" class="detail-thumbs"></div><p class="detail-hint">Tap a photo to open the full-screen gallery.</p></div><div class="details-copy"><div id="detailPrice"></div><div id="detailRating"></div><p id="detailDescription"></p><h3>Product information</h3><div id="detailFacts"></div><div id="detailReviews"></div><div id="detailBuy" class="retailers"></div><div class="sd-related" id="sdRelated"></div></div></div></section></div>
