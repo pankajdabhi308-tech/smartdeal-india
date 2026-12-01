@@ -89,7 +89,24 @@
 #products .photo.has-video .product-video{height:72px;max-height:72px}
 @media(max-width:650px){#products .product-video{max-height:132px}}
 </style>
-</head>
+
+<style id="smartdeal-homepage-v2">
+.sd-showcase{height:clamp(190px,27vw,310px);position:relative;overflow:hidden;border-radius:22px;margin:0 0 24px;background:linear-gradient(110deg,#102b50,#245b83 60%,#59416f);box-shadow:0 16px 36px #07152b55}
+.sd-slide{position:absolute;inset:0;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;padding:clamp(18px,4vw,42px);opacity:0;transition:opacity .7s;pointer-events:none}
+.sd-slide.active{opacity:1;pointer-events:auto}.sd-slide-copy{position:relative;z-index:2;max-width:620px}
+.sd-kicker{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#ffda83}.sd-slide h1{font:800 clamp(23px,4vw,43px)/1.12 Manrope,Arial,sans-serif;color:#fff;margin:12px 0}
+.sd-slide p{font-size:clamp(11px,1.4vw,15px);color:#e5efff;margin:0;max-width:440px}.sd-slide img{width:100%;height:100%;max-height:245px;object-fit:contain;filter:drop-shadow(0 12px 24px #0008)}
+.sd-dots{position:absolute;bottom:13px;left:clamp(18px,4vw,42px);display:flex;gap:7px;z-index:4}.sd-dots button{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#ffffff70}.sd-dots button.active{width:24px;background:#ffd36b}
+#products .products{grid-template-columns:repeat(4,minmax(0,1fr))}#products .card{cursor:pointer;min-width:0}#products .card:focus-visible{outline:3px solid #ffd36b}
+#products .card-hint{display:block;margin-top:auto;padding-top:10px;color:#ffda83;font-size:11px;font-weight:800}#products .retailers,#products .amazon,#products .flip{display:none!important}
+.sd-related{margin-top:22px;padding-top:16px;border-top:1px solid #ffffff35}.sd-related h3{font:800 18px Manrope,Arial,sans-serif;margin:0 0 12px;color:#fff0c8}
+.sd-related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.sd-related-item{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #ffffff40;border-radius:10px;background:#ffffff10;color:#fff;cursor:pointer;text-align:left;min-width:0}
+.sd-related-item img{width:55px;height:55px;object-fit:contain;background:#ffffff18;border-radius:7px;flex:none}.sd-related-item span{font-size:11px;font-weight:700;line-height:1.35;overflow:hidden}
+#detailBuy a{display:inline-flex;justify-content:center;align-items:center;background:linear-gradient(110deg,#ffd36b,#f39a50)!important;color:#35213a!important;padding:13px 20px;border-radius:10px;font-weight:900;text-decoration:none}
+@media(max-width:850px){#products .products{grid-template-columns:repeat(3,minmax(0,1fr))}.sd-slide{grid-template-columns:1.1fr .9fr}.sd-related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sd-showcase{height:190px;border-radius:15px;margin-bottom:17px}.sd-slide{grid-template-columns:1.15fr .85fr;padding:16px 14px}.sd-slide h1{font-size:21px}.sd-slide p{font-size:10px;line-height:1.35}.sd-slide img{max-height:135px}.sd-kicker{font-size:8px}.sd-dots{bottom:8px;left:14px}#products .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#products .photo{height:140px!important;min-height:140px!important}.sd-related-grid{grid-template-columns:1fr}.details-panel{max-height:96vh}}
+@media(prefers-reduced-motion:reduce){.sd-slide{transition:none}}
+</style></head>
 <body>
 <div class="promo">SMARTDEAL INDIA &nbsp;•&nbsp; <b>Amazon products. Photos. Videos. Shop smart.</b></div>
 <header class="header">
@@ -100,7 +117,7 @@
  </div>
  <nav class="nav"><div class="navinner"><a href="#home">Home</a><a href="#products" data-filter="Mobiles">Mobiles</a><a href="#products" data-filter="Electronics">Electronics</a><a href="#products" data-filter="Fashion">Fashion</a><a href="#products" data-filter="Baby">Baby & Kids</a><a href="#products" data-filter="Featured">Featured Picks</a><a href="./about.html">About</a></div></nav>
 </header>
-<main class="wrap" id="home">
+<main class="wrap" id="home"><section class="sd-showcase" id="sdShowcase" aria-label="Featured product slideshow"><div id="sdSlides"></div><div class="sd-dots" id="sdDots"></div></section>
  
  
  <section class="section" id="categories"><div class="section-head"><div><h2>Shop by Category</h2><p>Explore the products you are looking for</p></div><a class="viewall" href="#products">View all →</a></div>
@@ -115,7 +132,7 @@
 </main>
 <footer id="footer"><div class="foot"><div><strong>SmartDeal India</strong><p>Helping shoppers discover Amazon products through product photos, official videos and affiliate links. Prices and availability may change on Amazon.</p><div class="status" id="loadStatus">Storefront preview • Product feed loading</div></div><div class="footlinks"><a href="#home">Home</a><a href="#categories">Categories</a><a href="#products">Products</a><a href="./about.html">About</a><a href="./contact.html">Contact</a></div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script>
-<div id="productDetails" class="details-overlay"><section class="details-panel"><header class="details-header"><strong id="detailTitle"></strong><button id="detailClose" aria-label="Close">✕</button></header><div class="details-layout"><div><div class="details-image" id="detailImageWrap"><img id="detailImage" alt="Product photo"></div><div id="detailThumbs" class="detail-thumbs"></div><p class="detail-hint">Tap a photo to open the full-screen gallery.</p></div><div class="details-copy"><div id="detailPrice"></div><div id="detailRating"></div><p id="detailDescription"></p><h3>Product information</h3><div id="detailFacts"></div><div id="detailReviews"></div><div id="detailBuy" class="retailers"></div></div></div></section></div>
+<div id="productDetails" class="details-overlay"><section class="details-panel"><header class="details-header"><strong id="detailTitle"></strong><button id="detailClose" aria-label="Close">✕</button></header><div class="details-layout"><div><div class="details-image" id="detailImageWrap"><img id="detailImage" alt="Product photo"></div><div id="detailThumbs" class="detail-thumbs"></div><p class="detail-hint">Tap a photo to open the full-screen gallery.</p></div><div class="details-copy"><div id="detailPrice"></div><div id="detailRating"></div><p id="detailDescription"></p><h3>Product information</h3><div id="detailFacts"></div><div id="detailReviews"></div><div id="detailBuy" class="retailers"></div><div class="sd-related" id="sdRelated"></div></div></div></section></div>
 <div id="photoGallery" class="gallery-overlay"><div class="gallery-panel"><div class="gallery-head"><strong id="galleryName"></strong><button id="galleryClose">✕</button></div><div class="gallery-main"><button id="galleryPrev">‹</button><img id="galleryMain" alt="Product photo"><button id="galleryNext">›</button></div><div id="galleryCount" class="gallery-count-label"></div><div id="galleryThumbs" class="gallery-thumbs"></div></div></div>
 <style>.photo[data-gallery-product]{cursor:zoom-in;position:relative}.photo[data-gallery-product]:after{content:"Tap to view photos";position:absolute;right:8px;bottom:8px;background:#131921dd;color:white;padding:5px 8px;border-radius:15px;font-size:9px}.gallery-overlay{display:none;position:fixed;inset:0;z-index:9999;background:#000b;align-items:center;justify-content:center;padding:12px}.gallery-overlay.open{display:flex}.gallery-panel{background:#fff;border-radius:12px;width:min(900px,100%);padding:14px;max-height:95vh;overflow:auto}.gallery-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px}.gallery-head button,.gallery-main button{border:0;border-radius:50%;background:#131921;color:white;width:38px;height:38px;font-size:22px}.gallery-main{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f4f6f8;min-height:300px}.gallery-main img{height:min(62vh,560px);max-width:calc(100% - 100px);object-fit:contain}.gallery-count-label{text-align:center;padding:9px;font-size:12px;color:#555}.gallery-thumbs{display:flex;gap:8px;overflow:auto}.gallery-thumb{flex:0 0 70px;height:70px;border:2px solid transparent;border-radius:7px;background:#f2f4f6;padding:3px}.gallery-thumb.active{border-color:#146eb4}.gallery-thumb img{width:100%;height:100%;object-fit:contain}@media(max-width:520px){.gallery-main{min-height:220px}.gallery-main img{height:48vh;max-width:calc(100% - 75px)}.gallery-main button{width:30px;height:30px;font-size:18px}}</style>
 <script>
@@ -191,16 +208,23 @@ function productSummary(p){
  return first.length>92?first.slice(0,89).trim()+"…":first;
 }
 function card(p){
- const im=safeUrl(p.image),url=safeRetailerUrl(p.amazon,"amazon"),video=safeUrl(p.video);
- const rating=Number(p.rating||0),reviews=Number(p.review_count||0);
- if(!url)return "";
+ const im=safeUrl(p.image),video=safeUrl(p.video),rating=Number(p.rating||0),reviews=Number(p.review_count||0);
+ if(!safeRetailerUrl(p.amazon,"amazon"))return "";
  const imageMarkup=im?'<img loading="lazy" src="'+esc(im)+'" alt="'+esc(p.name)+'">':'<div class="imgfallback">🛍️<small>Image unavailable</small></div>';
  const media=imageMarkup+(video?'<video class="product-video" src="'+esc(video)+'" muted autoplay loop playsinline preload="metadata"></video>':"");
- return '<a class="card product-card-link" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(url)+'" title="Tap anywhere on this product to open Amazon"><div class="photo'+(video?" has-video":"")+'">'+(p.featured?'<span class="badge">★ Featured</span>':"")+media+'</div><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<span class="card-hint">Amazon પર જોવા અને ખરીદવા ↗</span></div></a>';
+ return '<article class="card" role="button" tabindex="0" data-open-product="'+esc(p.id||"")+'" aria-label="View '+esc(p.name)+'"><div class="photo'+(video?" has-video":"")+'" data-gallery-product="'+esc(p.id||"")+'">'+(p.featured?'<span class="badge">★ Featured</span>':"")+media+'</div><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<span class="card-hint">વિગતો અને સંબંધિત પ્રોડક્ટ્સ જુઓ →</span></div></article>';
 }
 function render(){renderCategories();renderPromoReel();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>'}
 let reelTimer=null,reelIndex=0,reelItems=[];
-function renderPromoReel(){}
+function renderPromoReel(){
+ const host=document.getElementById("sdSlides"),dots=document.getElementById("sdDots");if(!host||!dots)return;
+ const items=allProducts.filter(p=>safeUrl(p.image)&&safeRetailerUrl(p.amazon,"amazon")).slice(0,8);
+ if(!items.length){host.innerHTML='<div class="sd-slide active"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA</span><h1>Find products you love</h1><p>Browse the available Amazon product collection below.</p></div></div>';dots.innerHTML="";return;}
+ host.innerHTML=items.map((p,i)=>'<div class="sd-slide '+(i===0?'active':'')+'" data-open-product="'+esc(p.id||"")+'"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA • FEATURED FIND</span><h1>'+esc(p.name)+'</h1><p>'+esc(productSummary(p))+'<br>Tap to view product details and related items.</p></div><img src="'+esc(safeUrl(p.image))+'" alt="'+esc(p.name)+'"></div>').join("");
+ dots.innerHTML=items.map((p,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-showcase-dot="'+i+'" aria-label="Show product '+(i+1)+'"></button>').join("");
+ if(reelTimer)clearInterval(reelTimer);reelIndex=0;reelTimer=setInterval(()=>showShowcase((reelIndex+1)%items.length),4500);
+}
+function showShowcase(index){const slides=[...document.querySelectorAll(".sd-slide")],dots=[...document.querySelectorAll("[data-showcase-dot]")];if(!slides.length)return;reelIndex=index;slides.forEach((s,i)=>s.classList.toggle("active",i===index));dots.forEach((d,i)=>d.classList.toggle("active",i===index));}
 function isCompleteProduct(p){
  const hasImage=safeUrl(p.image)||(Array.isArray(p.images)&&p.images.some(value=>safeUrl(value)));
  const hasRetailerLink=safeRetailerUrl(p.amazon,"amazon");
@@ -313,7 +337,9 @@ function openProductDetails(p){
  const reviews=Array.isArray(p.reviews)?p.reviews:[];
  document.getElementById("detailReviews").innerHTML=reviews.length?'<h3>Customer reviews</h3>'+reviews.slice(0,5).map(r=>'<p class="review-item">★ '+esc(r.rating||"")+' '+esc(r.title||"")+'<br>'+esc(r.text||r.body||"")+'</p>').join(""):'<p class="review-item">Verified review text is not stored here. View retailer page for current customer reviews.</p>';
  const a=safeRetailerUrl(p.amazon,"amazon");
- document.getElementById("detailBuy").innerHTML=a?'<a class="amazon" data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Amazon પર પ્રોડક્ટ જુઓ ↗</a>':"";
+ document.getElementById("detailBuy").innerHTML=a?'<a data-track-retailer="amazon" data-product-id="'+esc(p.id||"")+'" target="_blank" rel="noopener noreferrer sponsored" href="'+esc(a)+'">Amazon પર આ પ્રોડક્ટ જુઓ ↗</a>':"";
+ const related=allProducts.filter(x=>String(x.id)!==String(p.id)&&String(x.category||"").toLowerCase()===String(p.category||"").toLowerCase()).slice(0,6);
+ document.getElementById("sdRelated").innerHTML=related.length?'<h3>આ કેટેગરીની બીજી પ્રોડક્ટ્સ</h3><div class="sd-related-grid">'+related.map(x=>'<button class="sd-related-item" type="button" data-open-product="'+esc(x.id||"")+'"><img src="'+esc(safeUrl(x.image))+'" alt=""><span>'+esc(x.name)+'</span></button>').join("")+'</div>':'<h3>વધુ સંબંધિત પ્રોડક્ટ્સ ટૂંક સમયમાં ઉમેરાશે</h3>';
  document.getElementById("productDetails").classList.add("open");document.body.style.overflow="hidden";
 }
 document.addEventListener("click",e=>{
@@ -322,6 +348,7 @@ document.addEventListener("click",e=>{
  const t=e.target.closest("[data-detail-photo]");
  if(t){document.getElementById("detailImage").src=detailPhotoUrls[Number(t.dataset.detailPhoto)]||"";}
 });
+document.addEventListener("keydown",e=>{const item=e.target.closest("[data-open-product]");if(item&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const p=allProducts.find(x=>String(x.id||"")===item.dataset.openProduct);if(p)openProductDetails(p);}});
 document.getElementById("detailImageWrap").addEventListener("click",()=>{if(!detailPhotoUrls.length)return;galleryItems=detailPhotoUrls;galleryIndex=0;galleryShow();document.getElementById("photoGallery").classList.add("open");});
 document.getElementById("detailClose").addEventListener("click",()=>{document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";});
 document.getElementById("productDetails").addEventListener("click",e=>{if(e.target.id==="productDetails"){document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";}});
