@@ -464,7 +464,7 @@ function openProductDetails(p){
 }
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-open-product]");
- if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){const url=safeRetailerUrl(p.amazon,"amazon");if(url){window.open(ensureAmazonAssociateTag(url),"_blank","noopener,noreferrer");return;}openProductDetails(p);return;}}
+ if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){const url=safeRetailerUrl(p.amazon,"amazon");if(url){const visitorId=analyticsVisitorId();if(visitorId)sendAnalyticsEvent({event:"affiliate_click",visitor_id:visitorId,product_id:p.id||null,retailer:"amazon",page_url:location.href,referrer:document.referrer||null}).catch(error=>console.warn("Product click analytics unavailable:",error.message));window.open(ensureAmazonAssociateTag(url),"_blank","noopener,noreferrer");return;}openProductDetails(p);return;}}
  const dot=e.target.closest("[data-showcase-dot]");
  if(dot){showShowcase(Number(dot.dataset.showcaseDot));return;}
 });
@@ -530,7 +530,7 @@ document.addEventListener("click",e=>{
  }).catch(error=>console.warn("Affiliate click analytics unavailable:",error.message));
 },true);
 recordVisit();
-document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("searchInput").value.trim();if(!q)return;const url="https://www.amazon.in/s?"+new URLSearchParams({k:q,tag:"smartdealin02-21"}).toString();window.open(url,"_blank","noopener,noreferrer");});document.getElementById("searchInput").addEventListener("input",render);
+document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("searchInput").value.trim();if(!q)return;const url="https://www.amazon.in/s?"+new URLSearchParams({k:q,tag:"smartdealin02-21"}).toString();const visitorId=analyticsVisitorId();if(visitorId)sendAnalyticsEvent({event:"affiliate_click",visitor_id:visitorId,product_id:null,retailer:"amazon",page_url:location.href,referrer:document.referrer||null}).catch(error=>console.warn("Amazon search click analytics unavailable:",error.message));window.open(url,"_blank","noopener,noreferrer");});document.getElementById("searchInput").addEventListener("input",render);
 document.getElementById("clearFilter").addEventListener("click",e=>{e.preventDefault();activeFilter="All";document.getElementById("searchInput").value="";render();document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-filter]");if(!a)return;e.preventDefault();activeFilter=a.dataset.filter;document.getElementById("searchInput").value="";render();document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});});
 load();
