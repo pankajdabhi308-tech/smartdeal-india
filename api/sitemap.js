@@ -2,17 +2,13 @@ const SUPABASE_URL = "https://qqkhbhiacrieqzyhqwyc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_l_eyFDL52Pc5HpJPaXXpQQ_H2d9aaDS";
 const SITE = "https://smartdeal-india-six.vercel.app";
 
-function safeRetailerLink(value, retailer) {
+function safeAmazonLink(value) {
   if (typeof value !== "string" || !value) return false;
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
     const host = url.hostname.toLowerCase().replace(/\.$/, "");
-    const domains = retailer === "amazon"
-      ? ["amazon.in", "amazon.co.in", "link.amazon", "amzn.in", "amzn.to"]
-      : retailer === "flipkart"
-      ? ["flipkart.com"]
-      : [];
+    const domains = ["amazon.in", "amazon.co.in", "link.amazon", "amzn.in", "amzn.to"];
     return domains.some(domain => host === domain || host.endsWith("." + domain));
   } catch {
     return false;
@@ -32,7 +28,7 @@ module.exports = async (req, res) => {
     while (true) {
       const endpoint = new URL(SUPABASE_URL + "/rest/v1/products");
       endpoint.search = new URLSearchParams({
-        select: "id,product_name,product_price,product_image_url,amazon_affiliate_link,flipkart_affiliate_link,is_active",
+        select: "id,product_name,product_price,product_image_url,amazon_affiliate_link,is_active",
         is_active: "eq.true",
         product_price: "gt.0",
         product_image_url: "not.is.null",
@@ -47,8 +43,8 @@ module.exports = async (req, res) => {
       const rows = await response.json();
       for (const p of rows) {
         const imageOk = typeof p.product_image_url === "string" && /^https:\/\//i.test(p.product_image_url);
-        const retailerOk = safeRetailerLink(p.amazon_affiliate_link, "amazon") || safeRetailerLink(p.flipkart_affiliate_link, "flipkart");
-        if (p.id && p.product_name && imageOk && retailerOk && Number(p.product_price) > 0) {
+        const amazonOk = safeAmazonLink(p.amazon_affiliate_link);
+        if (p.id && p.product_name && imageOk && amazonOk && Number(p.product_price) > 0) {
           urls.push(SITE + "/product/" + encodeURIComponent(p.id));
         }
       }
