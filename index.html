@@ -125,6 +125,7 @@
    <div class="empty">Loading categories…</div>
   </div>
  </section>
+ <div id="categoryProductSections"></div>
  <div class="trust"><div><span>🔎</span>Easy product discovery</div><div><span>🛒</span>Retailer shopping links</div><div><span>📱</span>Mobile-friendly design</div><div><span>🔐</span>Secure retailer checkout</div></div>
  <section class="section" id="products"><div class="section-head"><div><h2 id="productHeading">All Products</h2><p id="productSub">Browse every available product in our catalogue</p></div><a class="viewall" href="#home" id="clearFilter">Clear filter ↗</a></div><p class="affiliate-disclosure"><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. We may earn a commission when you buy through retailer links, at no extra cost to you. Prices and availability can change on the retailer’s website.</p>
   <div class="products" id="productGrid"><div class="empty">Loading products…</div></div></section>
@@ -188,6 +189,25 @@ function categoryPresentation(raw){
  if(lower.includes("accessor"))return {label:value,filter:value,icon:"🔋"};
  return {label:value,filter:value,icon:"🛍️"};
 }
+
+function broadCategory(p){
+ const c=String(p.category||"").toLowerCase();
+ if(c.includes("mobile")||c.includes("smartphone")||c.includes("phone"))return "Mobiles";
+ if(c.includes("electronic")||c.includes("audio")||c.includes("computer")||c.includes("laptop")||c.includes("accessor"))return "Electronics";
+ if(c.includes("fashion")||c.includes("clothing")||c.includes("apparel")||c.includes("shoe")||c.includes("footwear")||c.includes("wear"))return "Fashion";
+ if(c.includes("baby")||c.includes("kid"))return "Baby & Kids";
+ return "More Products";
+}
+function renderCategoryProductSections(){
+ const host=document.getElementById("categoryProductSections");if(!host)return;
+ const q=document.getElementById("searchInput").value.trim().toLowerCase();
+ const buckets=["Mobiles","Electronics","Fashion","Baby & Kids","More Products"];
+ host.innerHTML=buckets.map(name=>{
+  const items=allProducts.filter(p=>broadCategory(p)===name&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));
+  if(!items.length)return "";
+  return '<section class="sd-category-products"><div class="sd-category-heading"><div><h2>'+esc(name)+'</h2><p>'+items.length+' Amazon products</p></div><a href="#products" data-filter="'+esc(name==="Baby & Kids"?"Baby":name==="More Products"?"All":name)+'">View all →</a></div><div class="products">'+items.map(card).join("")+'</div></section>';
+ }).join("");
+}
 function renderCategories(){
  const host=document.getElementById("categoryGrid");
  if(!host)return;
@@ -214,7 +234,7 @@ function card(p){
  const media=imageMarkup+(video?'<video class="product-video" src="'+esc(video)+'" muted autoplay loop playsinline preload="metadata"></video>':"");
  return '<article class="card" role="button" tabindex="0" data-open-product="'+esc(p.id||"")+'" aria-label="View '+esc(p.name)+'"><div class="photo'+(video?" has-video":"")+'" data-gallery-product="'+esc(p.id||"")+'">'+(p.featured?'<span class="badge">★ Featured</span>':"")+media+'</div><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<span class="card-hint">વિગતો અને સંબંધિત પ્રોડક્ટ્સ જુઓ →</span></div></article>';
 }
-function render(){renderCategories();renderPromoReel();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>'}
+function render(){renderCategories();renderPromoReel();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>';renderCategoryProductSections();
 let reelTimer=null,reelIndex=0,reelItems=[];
 function renderPromoReel(){
  const host=document.getElementById("sdSlides"),dots=document.getElementById("sdDots");if(!host||!dots)return;
@@ -344,7 +364,7 @@ function openProductDetails(p){
 }
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-open-product]");
- if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){openProductDetails(p);return;}}
+ if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){const url=safeRetailerUrl(p.amazon,"amazon");if(url){window.open(ensureAmazonAssociateTag(url),"_blank","noopener,noreferrer");return;}openProductDetails(p);return;}}
  const dot=e.target.closest("[data-showcase-dot]");
  if(dot){showShowcase(Number(dot.dataset.showcaseDot));return;}
 });
@@ -410,7 +430,7 @@ document.addEventListener("click",e=>{
  }).catch(error=>console.warn("Affiliate click analytics unavailable:",error.message));
 },true);
 recordVisit();
-document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();activeFilter="All";render();document.getElementById("products").scrollIntoView({behavior:"smooth"})});document.getElementById("searchInput").addEventListener("input",render);
+document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();const q=document.getElementById("searchInput").value.trim();if(!q)return;const url="https://www.amazon.in/s?"+new URLSearchParams({k:q,tag:"smartdealin02-21"}).toString();window.open(url,"_blank","noopener,noreferrer");});document.getElementById("searchInput").addEventListener("input",render);
 document.getElementById("clearFilter").addEventListener("click",e=>{e.preventDefault();activeFilter="All";document.getElementById("searchInput").value="";render();document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-filter]");if(!a)return;e.preventDefault();activeFilter=a.dataset.filter;document.getElementById("searchInput").value="";render();document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});});
 load();
@@ -603,6 +623,25 @@ footer p,.footlinks a,.status{color:#dce6fb!important}
 }
 </style>
 
+
+<style id="smartdeal-december-homepage-finish">
+.sd-showcase{height:clamp(118px,16vw,170px)!important;margin:0 0 18px!important;border-radius:16px!important;box-shadow:0 8px 22px #172b4930!important}
+.sd-slide{padding:clamp(12px,2.4vw,24px)!important}
+.sd-slide h1{font-size:clamp(16px,2.5vw,27px)!important;margin:6px 0!important}
+.sd-slide p{font-size:clamp(9px,1.1vw,12px)!important;line-height:1.35}
+.sd-slide img{max-height:140px!important}
+.sd-kicker{font-size:8px!important;letter-spacing:1px}
+.sd-dots{bottom:7px!important}
+.sd-category-products{margin:24px 0;padding:18px;border:1px solid #dce5f6;border-radius:18px;background:linear-gradient(120deg,#e5f2ff,#f1eaff 55%,#fff0e6);box-shadow:0 8px 22px #243d7610}
+.sd-category-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}
+.sd-category-heading h2{margin:0;font:800 21px Manrope,Arial,sans-serif;color:#172f53}
+.sd-category-heading p{margin:4px 0 0;font-size:11px;color:#65748a}
+.sd-category-heading>a{font-size:12px;font-weight:800;color:#1769e0;white-space:nowrap}
+.sd-category-products .products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.sd-category-products .card{cursor:pointer}
+@media(max-width:850px){.sd-showcase{height:125px!important}.sd-category-products .products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.sd-showcase{height:108px!important;margin-bottom:13px!important;border-radius:12px!important}.sd-slide{padding:10px!important}.sd-slide h1{font-size:14px!important;margin:4px 0!important}.sd-slide p{font-size:8px!important}.sd-slide img{max-height:83px!important}.sd-kicker{font-size:7px!important}.sd-dots{bottom:5px!important}.sd-category-products{padding:12px 10px;margin:17px 0;border-radius:14px}.sd-category-heading h2{font-size:17px}.sd-category-products .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+</style>
 </body></html>
 <style>
 /* Compact homepage hero */
