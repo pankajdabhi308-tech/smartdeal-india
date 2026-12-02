@@ -60,8 +60,6 @@ function allowedRetailerUrl(value, retailer) {
     const host = url.hostname.toLowerCase().replace(/\.$/, "");
     const domains = retailer === "amazon"
       ? ["amazon.in", "amazon.co.in", "link.amazon", "amzn.in", "amzn.to"]
-      : retailer === "flipkart"
-      ? ["flipkart.com"]
       : [];
     return domains.some((domain) => host === domain || host.endsWith("." + domain));
   } catch {
@@ -131,7 +129,7 @@ Deno.serve(async (req) => {
   if (event === "affiliate_click") {
     retailer = body.retailer;
     productId = body.product_id;
-    if (!["amazon", "flipkart"].includes(retailer) || typeof productId !== "string" || !UUID_RE.test(productId)) {
+    if (retailer !== "amazon" || (productId !== null && (typeof productId !== "string" || !UUID_RE.test(productId)))) {
       return jsonResponse({ ok: false, error: "Invalid retailer click." }, 400, origin);
     }
   }
@@ -192,22 +190,23 @@ Deno.serve(async (req) => {
       });
       if (error) throw error;
     } else {
-      const { data: product, error: productError } = await supabase
-        .from("products")
-        .select("is_active, amazon_affiliate_link, flipkart_affiliate_link")
-        .eq("id", productId)
-        .maybeSingle();
-      if (productError) throw productError;
-      if (!product || product.is_active !== true) {
-        return jsonResponse({ ok: false, error: "Product is not available." }, 404, origin);
-      }
-      const destination = retailer === "amazon" ? product.amazon_affiliate_link : product.flipkart_affiliate_link;
-      if (!allowedRetailerUrl(destination, retailer)) {
-        return jsonResponse({ ok: false, error: "Retailer link is not available." }, 409, origin);
+      if (productId !== null) {
+        const { data: product, error: productError } = await supabase
+          .from("products")
+          .select("is_active, amazon_affiliate_link")
+          .eq("id", productId)
+          .maybeSingle();
+        if (productError) throw productError;
+        if (!product || product.is_active !== true) {
+          return jsonResponse({ ok: false, error: "Product is not available." }, 404, origin);
+        }
+        if (!allowedRetailerUrl(product.amazon_affiliate_link, "amazon")) {
+          return jsonResponse({ ok: false, error: "Amazon link is not available." }, 409, origin);
+        }
       }
       const { error } = await supabase.from("affiliate_clicks").insert({
         product_id: productId,
-        retailer,
+        retailer: "amazon",
         page_url: pageUrl,
         referrer,
         user_agent: userAgent,

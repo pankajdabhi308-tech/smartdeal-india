@@ -330,7 +330,7 @@ function card(p){
  if(!safeRetailerUrl(p.amazon,"amazon"))return "";
  const imageMarkup=im?'<img loading="lazy" src="'+esc(im)+'" alt="'+esc(p.name)+'">':'<div class="imgfallback">🛍️<small>Image unavailable</small></div>';
  const media=imageMarkup+(video?'<video class="product-video" src="'+esc(video)+'" muted autoplay loop playsinline preload="metadata"></video>':"");
- return '<article class="card" role="button" tabindex="0" data-open-product="'+esc(p.id||"")+'" aria-label="View '+esc(p.name)+'"><div class="photo'+(video?" has-video":"")+'" data-gallery-product="'+esc(p.id||"")+'">'+'<span class="badge">NEW</span>'+media+'</div><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<span class="card-hint">વિગતો અને સંબંધિત પ્રોડક્ટ્સ જુઓ →</span></div></article>';
+ return '<article class="card" role="button" tabindex="0" data-open-product="'+esc(p.id||"")+'" aria-label="View '+esc(p.name)+'"><div class="photo'+(video?" has-video":"")+'" data-gallery-product="'+esc(p.id||"")+'">'+'<span class="badge">NEW</span>'+media+'</div><div class="cardbody"><span class="category">'+esc(p.category)+'</span><h3>'+esc(p.name)+'</h3><p class="product-summary">'+esc(productSummary(p))+'</p>'+(rating?'<div class="rating">★ '+rating.toFixed(1)+(reviews?' · '+reviews.toLocaleString('en-IN')+' ratings':'')+'</div>':'')+'<span class="card-hint">Amazon પર સંપૂર્ણ પ્રોડક્ટ માહિતી જુઓ ↗</span></div></article>';
 }
 function render(){renderCategories();renderPromoReel();const q=document.getElementById("searchInput").value.trim().toLowerCase(),list=allProducts.filter(p=>(activeFilter==="Featured"?p.featured:categoryMatch(p.category,activeFilter))&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));document.getElementById("productHeading").textContent=activeFilter==="All"?(q?"Search Results":"All Products"):activeFilter==="Featured"?"Featured Picks":activeFilter+" Products";document.getElementById("productSub").textContent=list.length+" products found"+(activeFilter==="Featured"?" • Featured products; check retailer for current price and availability":"");document.getElementById("productGrid").innerHTML=list.length?list.map(card).join(''):'<div class="empty"><strong>No products found</strong><br>Try another category or search. New products added in Admin will appear here.</div>';renderCategoryProductSections();}
 let reelTimer=null,reelIndex=0,reelItems=[];
@@ -338,7 +338,7 @@ function renderPromoReel(){
  const host=document.getElementById("sdSlides"),dots=document.getElementById("sdDots");if(!host||!dots)return;
  const items=allProducts.filter(p=>safeUrl(p.image)&&safeRetailerUrl(p.amazon,"amazon")).slice(0,8);
  if(!items.length){host.innerHTML='<div class="sd-slide active"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA</span><h1>Find products you love</h1><p>Browse the available Amazon product collection below.</p></div></div>';dots.innerHTML="";return;}
- host.innerHTML=items.map((p,i)=>'<div class="sd-slide '+(i===0?'active':'')+'" data-open-product="'+esc(p.id||"")+'"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA • FEATURED FIND</span><h1>'+esc(p.name)+'</h1><p>'+esc(productSummary(p))+'<br>Tap to view product details and related items.</p></div><img src="'+esc(safeUrl(p.image))+'" alt="'+esc(p.name)+'"></div>').join("");
+ host.innerHTML=items.map((p,i)=>'<div class="sd-slide '+(i===0?'active':'')+'" data-open-product="'+esc(p.id||"")+'"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA • FEATURED FIND</span><h1>'+esc(p.name)+'</h1><p>'+esc(productSummary(p))+'<br>Tap to open the full product page on Amazon.</p></div><img src="'+esc(safeUrl(p.image))+'" alt="'+esc(p.name)+'"></div>').join("");
  dots.innerHTML=items.map((p,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-showcase-dot="'+i+'" aria-label="Show product '+(i+1)+'"></button>').join("");
  if(reelTimer)clearInterval(reelTimer);reelIndex=0;reelTimer=setInterval(()=>showShowcase((reelIndex+1)%items.length),4500);
 }
@@ -452,9 +452,23 @@ function openProductDetails(p){
  document.getElementById("sdRelated").innerHTML=related.length?'<h3>આ કેટેગરીની બીજી પ્રોડક્ટ્સ</h3><div class="sd-related-grid">'+related.map(x=>'<button class="sd-related-item" type="button" data-open-product="'+esc(x.id||"")+'"><img src="'+esc(safeUrl(x.image))+'" alt=""><span>'+esc(x.name)+'</span></button>').join("")+'</div>':'<h3>વધુ સંબંધિત પ્રોડક્ટ્સ ટૂંક સમયમાં ઉમેરાશે</h3>';
  document.getElementById("productDetails").classList.add("open");document.body.style.overflow="hidden";
 }
+function trackAmazonProductClick(product){
+ try{
+  const visitorId=analyticsVisitorId();
+  if(!visitorId)return;
+  sendAnalyticsEvent({
+   event:"affiliate_click",
+   visitor_id:visitorId,
+   product_id:product.id||null,
+   retailer:"amazon",
+   page_url:location.href,
+   referrer:document.referrer||null
+  }).catch(error=>console.warn("Amazon product click analytics unavailable:",error.message));
+ }catch(error){console.warn("Amazon product click analytics unavailable:",error.message);}
+}
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-open-product]");
- if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){const a=safeRetailerUrl(p.amazon,"amazon");if(a){e.preventDefault();window.open(a,"_blank","noopener,noreferrer");}return;}}
+ if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){const a=safeRetailerUrl(p.amazon,"amazon");if(a){e.preventDefault();trackAmazonProductClick(p);window.open(a,"_blank","noopener,noreferrer");}return;}}
  const dot=e.target.closest("[data-showcase-dot]");
  if(dot){showShowcase(Number(dot.dataset.showcaseDot));return;}
 });
@@ -464,7 +478,7 @@ document.addEventListener("click",e=>{
  const t=e.target.closest("[data-detail-photo]");
  if(t){document.getElementById("detailImage").src=detailPhotoUrls[Number(t.dataset.detailPhoto)]||"";}
 });
-document.addEventListener("keydown",e=>{const item=e.target.closest("[data-open-product]");if(item&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const p=allProducts.find(x=>String(x.id||"")===item.dataset.openProduct);if(p){const a=safeRetailerUrl(p.amazon,"amazon");if(a)window.open(a,"_blank","noopener,noreferrer");}}});
+document.addEventListener("keydown",e=>{const item=e.target.closest("[data-open-product]");if(item&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const p=allProducts.find(x=>String(x.id||"")===item.dataset.openProduct);if(p){const a=safeRetailerUrl(p.amazon,"amazon");if(a){trackAmazonProductClick(p);window.open(a,"_blank","noopener,noreferrer");}}}});
 document.getElementById("detailImageWrap").addEventListener("click",()=>{if(!detailPhotoUrls.length)return;galleryItems=detailPhotoUrls;galleryIndex=0;galleryShow();document.getElementById("photoGallery").classList.add("open");});
 document.getElementById("detailClose").addEventListener("click",()=>{document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";});
 document.getElementById("productDetails").addEventListener("click",e=>{if(e.target.id==="productDetails"){document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";}});

@@ -387,14 +387,13 @@ Admin access માટે અધિકૃત administrator accountથી Sign In
   <p style="margin:0 0 14px;color:#52627a">દરેક બટન દબાવતાં સત્તાવાર વેબસાઇટ ખુલશે. OTP, ઈમેલ, પાસવર્ડ અને જરૂરી મંજૂરી તમે જાતે દાખલ કરશો; કોઈ પાસવર્ડ અહીં સાચવાતો નથી.</p>
   <div class="setup-link-grid">
     <a class="setup-link amazon-setup" href="https://affiliate-program.amazon.in/home" target="_blank" rel="noopener noreferrer"><strong>✅ Amazon Associates</strong><span>હાલનું Affiliate Dashboard ખોલો ↗</span></a>
-    <a class="setup-link flip-setup" href="https://affiliate.flipkart.com/registerme" target="_blank" rel="noopener noreferrer"><strong>🔍 Flipkart Affiliate</strong><span>એકાઉન્ટ નોંધણી / સ્થિતિ તપાસો ↗</span></a>
     <a class="setup-link meta-setup" href="https://business.facebook.com/" target="_blank" rel="noopener noreferrer"><strong>⏳ Meta Business Suite</strong><span>Facebook અને Instagram બિઝનેસ સેટઅપ ↗</span></a>
     <a class="setup-link meta-setup" href="https://adsmanager.facebook.com/" target="_blank" rel="noopener noreferrer"><strong>⏳ Meta Ads Manager</strong><span>જાહેરાત બનાવવાનું ડેશબોર્ડ ↗</span></a>
     <a class="setup-link social-setup" href="https://www.facebook.com/pages/create/" target="_blank" rel="noopener noreferrer"><strong>⏳ Facebook Page</strong><span>SmartDeal India Page બનાવો ↗</span></a>
     <a class="setup-link social-setup" href="https://www.instagram.com/accounts/signup/" target="_blank" rel="noopener noreferrer"><strong>⏳ Instagram</strong><span>એકાઉન્ટ / Professional profile ↗</span></a>
     <a class="setup-link whatsapp-setup" href="https://play.google.com/store/apps/details?id=com.whatsapp.w4b" target="_blank" rel="noopener noreferrer"><strong>⏳ WhatsApp Business</strong><span>સત્તાવાર એપ ખોલો ↗</span></a>
   </div>
-  <p class="setup-footnote">નોંધ: Amazon એકાઉન્ટ પહેલેથી છે. Flipkart અને Meta એકાઉન્ટની હાલની સ્થિતિ તપાસ્યા પછી જ નવું એકાઉન્ટ બનાવવું—ડુપ્લિકેટ એકાઉન્ટ ન બનાવશો. જાહેરાત Publish કરતા પહેલાં બજેટ અને વિગતો તમારી મંજૂરીથી જ નક્કી થશે.</p>
+  <p class="setup-footnote">નોંધ: હાલનું કામ Amazon Associates અને Meta પર કેન્દ્રિત છે. નવી retailer integration ઉમેરતા પહેલાં અધિકૃત મંજૂરી જરૂરી છે. જાહેરાત Publish કરતા પહેલાં બજેટ અને વિગતો તમારી મંજૂરીથી જ નક્કી થશે.</p>
 </section>
 
 <div id="message" class="message"></div>
@@ -403,16 +402,15 @@ Admin access માટે અધિકૃત administrator accountથી Sign In
 <div class="stat-box">Total Product Records<h2 id="totalProducts">0</h2></div>
 <div class="stat-box">Active Products<h2 id="activeProducts">0</h2></div>
 <div class="stat-box">Amazon Affiliate Links<h2 id="amazonProducts">0</h2></div>
-<div class="stat-box">Flipkart Affiliate Links<h2 id="flipkartProducts">0</h2></div>
 <div class="stat-box">Active Products with Images<h2 id="imageProducts">0</h2></div>
 <div class="stat-box">Featured Products<h2 id="featuredProducts">0</h2></div>
 <div class="stat-box">Active Products Needing Price Check<h2 id="priceCheckNeeded">0</h2><small>Never checked or older than 7 days</small></div>
 <div class="stat-box">Categories<h2 id="totalCategories">0</h2></div>
 </div>
-<div class="form-box" id="affiliateDashboard"><h2>💰 Affiliate Income Dashboard</h2><p class="note">આ રિપોર્ટમાં Supabaseના affiliate_commissions રેકોર્ડ દેખાશે. Amazon/Flipkartની વાસ્તવિક કમાણી આપમેળે આવતી નથી; રિપોર્ટ/APIથી દાખલ થયેલા રેકોર્ડ જ અહીં ગણાશે.</p><div class="buttons" style="margin-top:0;margin-bottom:14px"><button class="primary" id="refreshAffiliate" type="button">↻ Refresh Income</button><label style="display:flex;align-items:center;gap:8px">Status<select id="affiliateStatusFilter" style="width:auto;padding:9px"><option value="All">All</option><option value="reported">Reported</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="reversed">Reversed</option></select></label></div><p id="affiliateMessage" role="status" style="margin:8px 0;color:#475569">Loading commission records…</p><div class="affiliate-grid"><div class="affiliate-stat"><span>Records Loaded</span><strong id="affiliateCount">0</strong></div><div class="affiliate-stat"><span>Total Commission</span><strong id="affiliateTotal">₹0.00</strong></div><div class="affiliate-stat"><span>Approved</span><strong id="affiliateApproved">₹0.00</strong></div><div class="affiliate-stat"><span>Paid</span><strong id="affiliatePaid">₹0.00</strong></div></div><div class="affiliate-table-wrap"><table class="affiliate-table"><thead><tr><th>Date</th><th>Retailer</th><th>Product / Order Ref.</th><th>Commission</th><th>Status</th></tr></thead><tbody id="affiliateRows"><tr><td colspan="5">No records loaded.</td></tr></tbody></table></div><small style="display:block;margin-top:10px;color:#64748b">Adminને ઉપલબ્ધ બધા commission records 500-500ની બેચમાં લોડ થાય છે.</small></div>
+<div class="form-box" id="affiliateDashboard"><h2>💰 Affiliate Income Dashboard</h2><p class="note">આ રિપોર્ટમાં Supabaseના affiliate_commissions રેકોર્ડ દેખાશે. Amazonની વાસ્તવિક કમાણી આપમેળે આવતી નથી; રિપોર્ટ/APIથી દાખલ થયેલા રેકોર્ડ જ અહીં ગણાશે.</p><div class="buttons" style="margin-top:0;margin-bottom:14px"><button class="primary" id="refreshAffiliate" type="button">↻ Refresh Income</button><label style="display:flex;align-items:center;gap:8px">Status<select id="affiliateStatusFilter" style="width:auto;padding:9px"><option value="All">All</option><option value="reported">Reported</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="reversed">Reversed</option></select></label></div><p id="affiliateMessage" role="status" style="margin:8px 0;color:#475569">Loading commission records…</p><div class="affiliate-grid"><div class="affiliate-stat"><span>Records Loaded</span><strong id="affiliateCount">0</strong></div><div class="affiliate-stat"><span>Total Commission</span><strong id="affiliateTotal">₹0.00</strong></div><div class="affiliate-stat"><span>Approved</span><strong id="affiliateApproved">₹0.00</strong></div><div class="affiliate-stat"><span>Paid</span><strong id="affiliatePaid">₹0.00</strong></div></div><div class="affiliate-table-wrap"><table class="affiliate-table"><thead><tr><th>Date</th><th>Retailer</th><th>Product / Order Ref.</th><th>Commission</th><th>Status</th></tr></thead><tbody id="affiliateRows"><tr><td colspan="5">No records loaded.</td></tr></tbody></table></div><small style="display:block;margin-top:10px;color:#64748b">Adminને ઉપલબ્ધ બધા commission records 500-500ની બેચમાં લોડ થાય છે.</small></div>
 
-<div class="form-box" id="trafficDashboard"><h2>📊 Website Traffic & Affiliate Clicks</h2><p id="trafficMessage" role="status" style="margin:8px 0;color:#475569">Loading website analytics…</p><div class="affiliate-grid"><div class="affiliate-stat"><span>Page Visits</span><strong id="trafficVisits">—</strong></div><div class="affiliate-stat"><span>All Affiliate Clicks</span><strong id="trafficClicks">—</strong></div><div class="affiliate-stat"><span>Amazon Clicks</span><strong id="trafficAmazon">—</strong></div><div class="affiliate-stat"><span>Flipkart Clicks</span><strong id="trafficFlipkart">—</strong></div></div><div class="buttons"><button class="primary" id="refreshTraffic" type="button">↻ Refresh Traffic</button></div></div>
-<div class="form-box" id="affiliateEntryBox"><h2>➕ Add Commission Record</h2><p class="note">Amazon/Flipkartના Associates રિપોર્ટમાં મળેલી કમિશન વિગતો અહીં હાથથી દાખલ કરો.</p><form id="affiliateEntryForm"><div class="form-grid"><div class="field"><label>Retailer *</label><select id="commissionRetailer" required><option value="">Select</option><option value="amazon">Amazon</option><option value="flipkart">Flipkart</option></select></div><div class="field"><label>Commission Amount (₹) *</label><input id="commissionAmount" type="number" min="0" step="0.01" required></div><div class="field"><label>Report Date</label><input id="commissionDate" type="date"></div><div class="field"><label>Status</label><select id="commissionStatus"><option value="reported">Reported</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="reversed">Reversed</option></select></div><div class="field"><label>Order Reference</label><input id="commissionOrder" maxlength="200"></div><div class="field"><label>Product Name</label><input id="commissionProduct" maxlength="250"></div><div class="field full"><label>Notes / Source Report</label><textarea id="commissionNotes" maxlength="2000"></textarea></div></div><div class="buttons"><button class="primary" type="submit">Save Commission</button></div></form><p id="commissionEntryMessage" role="status"></p></div>
+<div class="form-box" id="trafficDashboard"><h2>📊 Website Traffic & Affiliate Clicks</h2><p id="trafficMessage" role="status" style="margin:8px 0;color:#475569">Loading website analytics…</p><div class="affiliate-grid"><div class="affiliate-stat"><span>Page Visits</span><strong id="trafficVisits">—</strong></div><div class="affiliate-stat"><span>All Affiliate Clicks</span><strong id="trafficClicks">—</strong></div><div class="affiliate-stat"><span>Amazon Clicks</span><strong id="trafficAmazon">—</strong></div></div><div class="buttons"><button class="primary" id="refreshTraffic" type="button">↻ Refresh Traffic</button></div></div>
+<div class="form-box" id="affiliateEntryBox"><h2>➕ Add Commission Record</h2><p class="note">Amazon Associatesના રિપોર્ટમાં મળેલી કમિશન વિગતો અહીં દાખલ કરો.</p><form id="affiliateEntryForm"><div class="form-grid"><div class="field"><label>Retailer *</label><select id="commissionRetailer" required><option value="">Select</option><option value="amazon">Amazon</option></select></div><div class="field"><label>Commission Amount (₹) *</label><input id="commissionAmount" type="number" min="0" step="0.01" required></div><div class="field"><label>Report Date</label><input id="commissionDate" type="date"></div><div class="field"><label>Status</label><select id="commissionStatus"><option value="reported">Reported</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="reversed">Reversed</option></select></div><div class="field"><label>Order Reference</label><input id="commissionOrder" maxlength="200"></div><div class="field"><label>Product Name</label><input id="commissionProduct" maxlength="250"></div><div class="field full"><label>Notes / Source Report</label><textarea id="commissionNotes" maxlength="2000"></textarea></div></div><div class="buttons"><button class="primary" type="submit">Save Commission</button></div></form><p id="commissionEntryMessage" role="status"></p></div>
 <div class="form-box">
 
 <h2 id="formTitle">➕ Add New Product</h2>
@@ -546,17 +544,7 @@ placeholder="https://www.amazon.in/..."
 
 </div>
 
-<div class="field full">
 
-<label>Flipkart Affiliate Product Link</label>
-
-<input
-type="url"
-id="flipkart"
-placeholder="https://www.flipkart.com/..."
->
-
-</div>
 
 <div class="field full">
 
@@ -661,7 +649,7 @@ async function loadAdminProducts() {
   const rows=[];
   while(true) {
     const {data,error}=await window.smartDealSupabase.from("products")
-      .select("id,product_name,product_price,old_price,product_image_url,image_urls,video_url,amazon_affiliate_link,flipkart_affiliate_link,category,description,is_active,is_featured,availability,price_checked_at,source,created_at")
+      .select("id,product_name,product_price,old_price,product_image_url,image_urls,video_url,amazon_affiliate_link,category,description,is_active,is_featured,availability,price_checked_at,source,created_at")
       .order("created_at",{ascending:false})
       .order("id",{ascending:true})
       .range(offset,offset+pageSize-1);
@@ -673,7 +661,7 @@ async function loadAdminProducts() {
   }
   liveProducts=rows.map(p=>({
     id:p.id,name:p.product_name,price:Number(p.product_price),oldPrice:Number(p.old_price||0),image:p.product_image_url||"", images:Array.isArray(p.image_urls)?p.image_urls:[], videoUrl:p.video_url||"", availability:p.availability||"unknown", priceCheckedAt:p.price_checked_at||null, source:p.source||"manual",
-    amazon:safeRetailerUrl(p.amazon_affiliate_link,"amazon"),flipkart:safeRetailerUrl(p.flipkart_affiliate_link,"flipkart"),
+    amazon:safeRetailerUrl(p.amazon_affiliate_link,"amazon"),
     category:p.category||"Other",description:p.description||"",featured:p.is_featured===true,
     active:p.is_active!==false
   }));
@@ -701,28 +689,25 @@ function saveProducts(_products) { showMessage("Bulk backup restore is paused to
 
 async function saveProductToDatabase(product) {
   const amazon=safeRetailerUrl(product.amazon,"amazon");
-  const flipkart=safeRetailerUrl(product.flipkart,"flipkart");
-  if((product.amazon&&!amazon)||(product.flipkart&&!flipkart)||(!amazon&&!flipkart)) {
-    throw new Error("Use HTTPS affiliate links from Amazon or Flipkart official domains only.");
-  }
+  if(product.amazon&&!amazon) throw new Error("Amazon affiliate link must use an approved HTTPS Amazon domain.");
+  if(!amazon) throw new Error("A valid Amazon affiliate link is required before saving this product.");
   const existing=editingId ? liveProducts.find(p=>p.id===editingId) : null;
   const verificationChanged=Boolean(editingId) && (
     !existing ||
     Number(existing.price)!==Number(product.price) ||
-    existing.amazon!==amazon ||
-    existing.flipkart!==flipkart
+    existing.amazon!==amazon
   );
   const row={
     product_name:product.name, product_price:product.price, old_price:product.oldPrice||null, product_image_url:product.image, image_urls:product.images||[], video_url:product.videoUrl||null, availability:product.availability||"unknown",
-    amazon_affiliate_link:amazon||null, flipkart_affiliate_link:flipkart||null,
+    amazon_affiliate_link:amazon,
     category:product.category, description:product.description||null, is_active:true,
     is_featured:product.featured, updated_at:new Date().toISOString()
   };
   let query;
   if(editingId) {
-    // A changed price or retailer destination invalidates the previous verification timestamp.
+    // Keep historical retailer columns untouched; changing price or Amazon destination invalidates verification.
     if(verificationChanged) row.price_checked_at=null;
-    // Preserve the original source (manual/Amazon/Flipkart) when editing an imported product.
+    // Preserve the original source when editing an existing product.
     query=window.smartDealSupabase.from("products").update(row).eq("id",editingId);
   } else {
     row.source="manual";
@@ -768,15 +753,14 @@ function safeUrl(value) {
 }
 
 function safeRetailerUrl(value,retailer) {
+  if(retailer!=="amazon") return "";
   const normalized=safeUrl(value);
   if(!normalized) return "";
   try {
     const url=new URL(normalized);
     if(url.protocol!=="https:"||url.username||url.password||url.port) return "";
     const host=url.hostname.toLowerCase().replace(/\.$/,"");
-    const allowed=retailer==="amazon"
-      ? ["amazon.in","amazon.co.in","link.amazon","amzn.in","amzn.to"]
-      : retailer==="flipkart" ? ["flipkart.com"] : [];
+    const allowed=["amazon.in","amazon.co.in","link.amazon","amzn.in","amzn.to"];
     return allowed.some(domain=>host===domain||host.endsWith("."+domain)) ? url.href : "";
   } catch(error) {
     return "";
@@ -788,17 +772,15 @@ async function loadTrafficDashboard(){
  msg.textContent="Loading website analytics…";
  try{
   const client=window.smartDealSupabase;
-  const [visits,clicks,amazon,flipkart]=await Promise.all([
+  const [visits,clicks,amazon]=await Promise.all([
    client.from("site_visits").select("id",{count:"exact",head:true}),
    client.from("affiliate_clicks").select("id",{count:"exact",head:true}),
-   client.from("affiliate_clicks").select("id",{count:"exact",head:true}).eq("retailer","amazon"),
-   client.from("affiliate_clicks").select("id",{count:"exact",head:true}).eq("retailer","flipkart")
+   client.from("affiliate_clicks").select("id",{count:"exact",head:true}).eq("retailer","amazon")
   ]);
-  for(const r of [visits,clicks,amazon,flipkart])if(r.error)throw r.error;
+  for(const r of [visits,clicks,amazon])if(r.error)throw r.error;
   document.getElementById("trafficVisits").textContent=Number(visits.count||0).toLocaleString("en-IN");
   document.getElementById("trafficClicks").textContent=Number(clicks.count||0).toLocaleString("en-IN");
   document.getElementById("trafficAmazon").textContent=Number(amazon.count||0).toLocaleString("en-IN");
-  document.getElementById("trafficFlipkart").textContent=Number(flipkart.count||0).toLocaleString("en-IN");
   msg.textContent="Live totals from the SmartDeal India database.";
  }catch(e){console.error("Traffic dashboard:",e);msg.textContent="Could not load traffic data: "+(e.message||"Please retry.");}
 }
@@ -867,7 +849,6 @@ function updateStats() {
   document.getElementById("totalProducts").textContent = products.length;
   document.getElementById("activeProducts").textContent = active.length.toLocaleString("en-IN");
   document.getElementById("amazonProducts").textContent = countLinks("amazon");
-  document.getElementById("flipkartProducts").textContent = countLinks("flipkart");
   document.getElementById("imageProducts").textContent = active.filter(p => String(p.image || "").trim()).length.toLocaleString("en-IN");
   document.getElementById("featuredProducts").textContent = active.filter(p => p.featured === true).length;
   document.getElementById("priceCheckNeeded").textContent = needsPriceCheck.toLocaleString("en-IN");
@@ -920,11 +901,7 @@ document.getElementById("productForm").addEventListener("submit",async function(
 
   const amazonInput = document.getElementById("amazon").value.trim();
 
-  const flipkartInput = document.getElementById("flipkart").value.trim();
-
   const amazon = amazonInput ? safeRetailerUrl(amazonInput,"amazon") : "";
-
-  const flipkart = flipkartInput ? safeRetailerUrl(flipkartInput,"flipkart") : "";
 
   const videoInput=document.getElementById("videoUrl").value.trim();
   const videoUrl=videoInput?safeUrl(videoInput):"";
@@ -959,17 +936,9 @@ document.getElementById("productForm").addEventListener("submit",async function(
 
   }
 
-  if(flipkartInput && !flipkart) {
+  if(!amazon) {
 
-    showMessage("Flipkart link must be HTTPS and use flipkart.com or one of its subdomains.","error");
-
-    return;
-
-  }
-
-  if(!amazon && !flipkart) {
-
-    showMessage("At least one valid Amazon or Flipkart affiliate link is required before saving this product.","error");
+    showMessage("Amazonની માન્ય HTTPS affiliate link જરૂરી છે.","error");
 
     return;
 
@@ -977,7 +946,7 @@ document.getElementById("productForm").addEventListener("submit",async function(
 
   try {
     if(pendingImageUpload){image=await pendingImageUpload;document.getElementById("image").value=image;pendingImageUpload=null;document.getElementById("imageFile").value="";}
-    await saveProductToDatabase({name,description,image,images:[...new Set([image,...extraImages])].filter(Boolean),videoUrl,category,price,oldPrice,amazon,flipkart,featured,availability:"unknown"});
+    await saveProductToDatabase({name,description,image,images:[...new Set([image,...extraImages])].filter(Boolean),videoUrl,category,price,oldPrice,amazon,featured,availability:"unknown"});
     showMessage(editingId ? "Product updated in live database." : "Product saved to live database.","ok");
     resetForm();
   } catch(error) {
@@ -1013,9 +982,6 @@ function editProduct(id) {
   document.getElementById("amazon").value =
     product.amazon || "";
   document.getElementById("videoUrl").value = product.videoUrl || "";
-
-  document.getElementById("flipkart").value =
-    product.flipkart || "";
 
   document.getElementById("featured").checked =
     product.featured === true;
@@ -1215,8 +1181,8 @@ function exportProducts() {
 
 
 function downloadImportTemplate() {
-  const headers = ["name","price","oldPrice","image","category","description","amazon","flipkart","availability"];
-  const sample = ["Example product","999","1299","https://example.com/real-product-image.jpg","Electronics","Product description","https://www.amazon.in/your-affiliate-link","https://www.flipkart.com/your-affiliate-link","in_stock"];
+  const headers = ["name","price","oldPrice","image","category","description","amazon","availability"];
+  const sample = ["Example product","999","1299","https://example.com/real-product-image.jpg","Electronics","Product description","https://www.amazon.in/your-affiliate-link","in_stock"];
   const csv = [headers, sample].map(row => row.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(",")).join("\r\n");
   const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
   const url = URL.createObjectURL(blob); const a=document.createElement("a");
@@ -1268,15 +1234,16 @@ async function importProducts(event) {
       const oldRaw=importValue(p,["oldprice","old_price","mrp","list_price"]);
       const oldPrice=oldRaw===""?null:Number(oldRaw);
       const amazonRaw=String(importValue(p,["amazon","amazon_affiliate_link","amazon_link"])).trim();
-      const flipkartRaw=String(importValue(p,["flipkart","flipkart_affiliate_link","flipkart_link"])).trim();
+      const legacyFlipkartRaw=String(importValue(p,["flipkart","flipkart_affiliate_link","flipkart_link"])).trim();
       const amazon=amazonRaw?safeRetailerUrl(amazonRaw,"amazon"):"";
-      const flipkart=flipkartRaw?safeRetailerUrl(flipkartRaw,"flipkart"):"";
       const availability=String(importValue(p,["availability","stock_status"])||"unknown").toLowerCase();
-      if(!name||!Number.isFinite(price)||price<=0||!category||!image||
-         (!amazon&&!flipkart)||
+      if(legacyFlipkartRaw){
+        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": Flipkart is paused; only Amazon links are accepted."); continue;
+      }
+      if(!name||!Number.isFinite(price)||price<=0||!category||!image||!amazon||
          (oldPrice!==null&&(!Number.isFinite(oldPrice)||oldPrice<0))||
-         (amazonRaw&&!amazon)||(flipkartRaw&&!flipkart)){
-        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": requires a product name, positive price, category, image URL, and an HTTPS link on the matching Amazon or Flipkart domain."); continue;
+         (amazonRaw&&!amazon)){
+        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": requires a product name, positive price, category, image URL, and a valid HTTPS Amazon affiliate link."); continue;
       }
       const nameMatches=existing.filter(x=>String(x.name).trim().toLowerCase()===name.toLowerCase());
       if(nameMatches.length>1){
@@ -1284,29 +1251,32 @@ async function importProducts(event) {
         continue;
       }
       const match=nameMatches[0]||null;
-      if(match&&(match.amazon!==amazon||match.flipkart!==flipkart)){
-        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": retailer link differs from the existing same-name product; skipped to avoid overwriting the wrong listing. Use Edit in Admin for intentional link changes.");
+      if(match&&match.amazon!==amazon){
+        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": Amazon link differs from the existing same-name product; skipped to avoid overwriting the wrong listing. Use Edit in Admin for an intentional change.");
         continue;
       }
       const row={
         product_name:name,product_price:price,old_price:oldPrice,product_image_url:image,
-        amazon_affiliate_link:amazon||null,flipkart_affiliate_link:flipkart||null,
+        amazon_affiliate_link:amazon,
         category,description:String(importValue(p,["description","details"])||"").slice(0,2000)||null,
         availability:["in_stock","out_of_stock","unknown"].includes(availability)?availability:"unknown",
-        is_active:true,is_featured:false,source:"manual",updated_at:new Date().toISOString()
+        is_active:true,is_featured:false,updated_at:new Date().toISOString()
       };
       let result;
       if(match&&match.id){
+        if(Number(match.price)!==price) row.price_checked_at=null;
         result=await window.smartDealSupabase.from("products").update(row).eq("id",match.id);
         if(!result.error){updated++;match.price=price;match.image=image;match.category=category;}
       } else {
+        row.source="manual";
+        row.price_checked_at=null;
         result=await window.smartDealSupabase.from("products").insert(row).select("id").single();
-        if(!result.error){inserted++;existing.push({name,id:result.data.id,price,image,category,amazon,flipkart});}
+        if(!result.error){inserted++;existing.push({name,id:result.data.id,price,image,category,amazon});}
       }
       if(result.error){skipped++;if(errors.length<8)errors.push("Row "+(n+2)+": "+result.error.message);}
     }
     await loadAdminProducts();
-    const summary="Bulk import finished: "+inserted+" added, "+updated+" updated, "+skipped+" skipped out of "+imported.length+".";
+    const summary="Amazon-only bulk import finished: "+inserted+" added, "+updated+" updated, "+skipped+" skipped out of "+imported.length+".";
     showMessage(summary+(errors.length?" Details: "+errors.join(" | "):""),skipped?"error":"ok");
   } catch(error) {
     showMessage("Import failed: "+(error.message||"Check the file format and try again."),"error");
