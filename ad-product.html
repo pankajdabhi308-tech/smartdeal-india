@@ -35,6 +35,15 @@ input,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #d7e0e
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id);let rows=[];
+const initSupabase=()=>{
+  if(window.smartDealSupabase) return Promise.resolve(window.smartDealSupabase);
+  if(!window.supabase||typeof window.supabase.createClient!=="function") return Promise.reject(new Error("Supabase library લોડ થઈ નથી. Internet તપાસી ફરી પ્રયાસ કરો."));
+  if(!window.SMARTDEAL_SUPABASE_URL||!window.SMARTDEAL_SUPABASE_KEY) return Promise.reject(new Error("Supabase configuration ઉપલબ્ધ નથી."));
+  window.smartDealSupabase=window.supabase.createClient(window.SMARTDEAL_SUPABASE_URL,window.SMARTDEAL_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  return Promise.resolve(window.smartDealSupabase);
+};
+window.smartDealSupabaseReady=window.smartDealSupabaseReady||initSupabase();
+
 const safeUrl=v=>{try{const u=new URL(v);return u.protocol==="https:"?u.href:""}catch{return ""}};
 const fmt=v=>{if(!v)return "સમય ઉપલબ્ધ નથી";const d=new Date(v);return Number.isNaN(d.getTime())?"સમય ઉપલબ્ધ નથી":d.toLocaleString("gu-IN",{dateStyle:"medium",timeStyle:"short"})};
 function render(){const q=$("search").value.trim().toLocaleLowerCase();const list=$("list");list.replaceChildren();const filtered=rows.filter(p=>String(p.product_name||"").toLocaleLowerCase().includes(q));if(!filtered.length){const d=document.createElement("div");d.className="empty";d.textContent=rows.length?"આ નામનો પ્રોડક્ટ મળ્યો નથી.":"હજુ કોઈ પ્રોડક્ટ ઉમેરાયો નથી.";list.append(d);return}
@@ -45,6 +54,6 @@ const now=Date.now(),week=7*24*60*60*1000;const weekly=rows.filter(p=>{const t=D
 $("total").textContent=rows.length.toLocaleString("en-IN");$("weekly").textContent=weekly.toLocaleString("en-IN");render();
 }catch(e){console.error(e);$("status").textContent="ડેટા લોડ થઈ શક્યો નથી: "+(e.message||"ફરી પ્રયાસ કરો.")}finally{$("refresh").disabled=false}}
 $("totalCard").addEventListener("click",()=>$("productsPanel").scrollIntoView({behavior:"smooth"}));$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);
-window.smartDealSupabaseReady.then(()=>{const c=window.smartDealSupabase;c.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")load();if(event==="SIGNED_OUT"){rows=[];$("total").textContent="—";$("weekly").textContent="—";$("list").replaceChildren();$("status").textContent="Admin Panelમાં ફરી Sign In કરો."}});load()}).catch(()=>{$("status").textContent="Supabase જોડાણ ઉપલબ્ધ નથી."});
+window.smartDealSupabaseReady.then(()=>{const c=window.smartDealSupabase;c.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")load();if(event==="SIGNED_OUT"){rows=[];$("total").textContent="—";$("weekly").textContent="—";$("list").replaceChildren();$("status").textContent="Admin Panelમાં ફરી Sign In કરો."}});load()}).catch(e=>{$("status").textContent="ડેટા લોડ થઈ શક્યો નથી: "+(e.message||"Supabase જોડાણ ઉપલબ્ધ નથી.")});
 })();
 </script></body></html>
