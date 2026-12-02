@@ -93,7 +93,7 @@
 .sd-slide{position:absolute;inset:0;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;padding:clamp(18px,4vw,42px);opacity:0;transition:opacity .7s;pointer-events:none}
 .sd-slide.active{opacity:1;pointer-events:auto}.sd-slide-copy{position:relative;z-index:2;max-width:620px}
 .sd-kicker{font-size:11px;font-weight:900;letter-spacing:1.5px;color:#ffda83}.sd-slide h1{font:800 clamp(23px,4vw,43px)/1.12 Manrope,Arial,sans-serif;color:#fff;margin:12px 0}
-.sd-slide p{font-size:clamp(11px,1.4vw,15px);color:#e5efff;margin:0;max-width:440px}.sd-slide img{width:100%;height:100%;max-height:245px;object-fit:contain;filter:drop-shadow(0 12px 24px #0008)}
+.sd-slide p{font-size:clamp(11px,1.4vw,15px);color:#e5efff;margin:0;max-width:440px}.sd-slide img,.sd-slide video{width:100%;height:100%;max-height:245px;object-fit:contain;filter:drop-shadow(0 12px 24px #0008)}.sd-dots{overflow-x:auto;max-width:calc(100% - 36px);scrollbar-width:thin}
 .sd-dots{position:absolute;bottom:13px;left:clamp(18px,4vw,42px);display:flex;gap:7px;z-index:4}.sd-dots button{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:#ffffff70}.sd-dots button.active{width:24px;background:#ffd36b}
 #products .products{grid-template-columns:repeat(4,minmax(0,1fr))}#products .card{cursor:pointer;min-width:0}#products .card:focus-visible{outline:3px solid #ffd36b}
 #products .card-hint{display:block;margin-top:auto;padding-top:10px;color:#ffda83;font-size:11px;font-weight:800}#products .retailers,#products .amazon,#products .flip{display:none!important}
@@ -336,9 +336,9 @@ function render(){renderCategories();renderPromoReel();const q=document.getEleme
 let reelTimer=null,reelIndex=0,reelItems=[];
 function renderPromoReel(){
  const host=document.getElementById("sdSlides"),dots=document.getElementById("sdDots");if(!host||!dots)return;
- const items=allProducts.filter(p=>safeUrl(p.image)&&safeRetailerUrl(p.amazon,"amazon")).slice(0,8);
+ const items=allProducts.filter(p=>safeUrl(p.image)&&safeRetailerUrl(p.amazon,"amazon"));
  if(!items.length){host.innerHTML='<div class="sd-slide active"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA</span><h1>Find products you love</h1><p>Browse the available Amazon product collection below.</p></div></div>';dots.innerHTML="";return;}
- host.innerHTML=items.map((p,i)=>'<div class="sd-slide '+(i===0?'active':'')+'" data-open-product="'+esc(p.id||"")+'"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA • FEATURED FIND</span><h1>'+esc(p.name)+'</h1><p>'+esc(productSummary(p))+'<br>Tap to open the full product page on Amazon.</p></div><img src="'+esc(safeUrl(p.image))+'" alt="'+esc(p.name)+'"></div>').join("");
+ host.innerHTML=items.map((p,i)=>'<div class="sd-slide '+(i===0?'active':'')+'" data-open-product="'+esc(p.id||"")+'"><div class="sd-slide-copy"><span class="sd-kicker">SMARTDEAL INDIA • AMAZON PRODUCT '+(i+1)+'/'+items.length+'</span><h1>'+esc(p.name)+'</h1><p>'+esc(productSummary(p))+'<br>Tap to open the full product page on Amazon.</p></div>'+(safeUrl(p.video)?'<video src="'+esc(safeUrl(p.video))+'" poster="'+esc(safeUrl(p.image))+'" muted autoplay loop playsinline preload="metadata"></video>':'<img loading="lazy" src="'+esc(safeUrl(p.image))+'" alt="'+esc(p.name)+'">')+'</div>').join("");
  dots.innerHTML=items.map((p,i)=>'<button type="button" class="'+(i===0?'active':'')+'" data-showcase-dot="'+i+'" aria-label="Show product '+(i+1)+'"></button>').join("");
  if(reelTimer)clearInterval(reelTimer);reelIndex=0;reelTimer=setInterval(()=>showShowcase((reelIndex+1)%items.length),4500);
 }
