@@ -454,7 +454,7 @@ function openProductDetails(p){
 }
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-open-product]");
- if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){const url=safeRetailerUrl(p.amazon,"amazon");if(url){const visitorId=analyticsVisitorId();if(visitorId)sendAnalyticsEvent({event:"affiliate_click",visitor_id:visitorId,product_id:p.id||null,retailer:"amazon",page_url:location.href,referrer:document.referrer||null}).catch(error=>console.warn("Product click analytics unavailable:",error.message));window.open(ensureAmazonAssociateTag(url),"_blank","noopener,noreferrer");return;}openProductDetails(p);return;}}
+ if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){openProductDetails(p);return;}}
  const dot=e.target.closest("[data-showcase-dot]");
  if(dot){showShowcase(Number(dot.dataset.showcaseDot));return;}
 });
