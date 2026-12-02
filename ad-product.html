@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#10233f">
+<title>Ad Product | SmartDeal India</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fb;color:#14243b;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#10233f,#1769e0);color:white;padding:20px 16px}
+header a{color:white;text-decoration:none;font-weight:bold}header h1{margin:16px 0 5px;font-size:26px}header p{margin:0;color:#e5efff;font-size:14px}
+main{max-width:980px;margin:20px auto;padding:0 14px 40px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{border:0;text-align:left;background:white;padding:18px;border-radius:16px;box-shadow:0 6px 20px #10233f12;cursor:pointer;color:inherit}
+.stat small{display:block;color:#5b6b82;font-weight:bold}.stat strong{display:block;font-size:30px;color:#1769e0;margin-top:8px}.stat:focus{outline:3px solid #80b5ff}
+.panel{background:white;border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 6px 20px #10233f10}
+.panel h2{font-size:19px;margin:0 0 12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #d7e0ed}input{flex:1;min-width:170px}button{background:#1769e0;color:white;border:0;font-weight:bold;cursor:pointer}
+.list{display:grid;gap:10px}.item{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:12px;border:1px solid #e5ebf4;border-radius:12px;min-width:0}
+.item img{width:68px;height:68px;object-fit:contain;background:#f7f9fc;border-radius:8px}.item h3{font-size:15px;margin:2px 0 7px;overflow-wrap:anywhere}.meta{font-size:12px;color:#5b6b82;line-height:1.6;overflow-wrap:anywhere}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#e8f2ff;color:#1254ad;font-weight:bold}
+.empty{color:#64748b;text-align:center;padding:25px 8px}.status{font-size:13px;color:#52627a;margin:8px 0}
+@media(min-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:82px 1fr}.item img{width:82px;height:82px}}
+</style></head>
+<body>
+<header><a href="/app.html">‹ SmartDeal India App</a><h1>📦 Ad Product</h1><p>ઉમેરાયેલા પ્રોડક્ટ્સ, ઉમેર્યાનો સમય અને છેલ્લા 7 દિવસની ગણતરી</p></header>
+<main>
+<section class="stats">
+<button class="stat" id="totalCard" type="button"><small>કુલ ઉમેરાયેલા પ્રોડક્ટ્સ · યાદી ખોલવા ટચ કરો</small><strong id="total">—</strong></button>
+<div class="stat"><small>છેલ્લા 7 દિવસમાં ઉમેરાયા</small><strong id="weekly">—</strong></div>
+</section>
+<section class="panel" id="productsPanel"><h2>બધા ઉમેરાયેલા પ્રોડક્ટ્સ</h2>
+<div class="toolbar"><input id="search" type="search" placeholder="પ્રોડક્ટનું નામ શોધો"><button id="refresh" type="button">ફરી લોડ કરો</button></div>
+<p class="status" id="status" role="status">લોડ થઈ રહ્યું છે…</p><div class="list" id="list"></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/supabase-config.js"></script>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);let rows=[];
+const safeUrl=v=>{try{const u=new URL(v);return u.protocol==="https:"?u.href:""}catch{return ""}};
+const fmt=v=>{if(!v)return "સમય ઉપલબ્ધ નથી";const d=new Date(v);return Number.isNaN(d.getTime())?"સમય ઉપલબ્ધ નથી":d.toLocaleString("gu-IN",{dateStyle:"medium",timeStyle:"short"})};
+function render(){const q=$("search").value.trim().toLocaleLowerCase();const list=$("list");list.replaceChildren();const filtered=rows.filter(p=>String(p.product_name||"").toLocaleLowerCase().includes(q));if(!filtered.length){const d=document.createElement("div");d.className="empty";d.textContent=rows.length?"આ નામનો પ્રોડક્ટ મળ્યો નથી.":"હજુ કોઈ પ્રોડક્ટ ઉમેરાયો નથી.";list.append(d);return}
+filtered.forEach(p=>{const card=document.createElement("article");card.className="item";const img=document.createElement("img");img.src=safeUrl(p.product_image_url);img.alt=p.product_name||"Product";img.onerror=()=>img.style.visibility="hidden";const body=document.createElement("div");const h=document.createElement("h3");h.textContent=p.product_name||"નામ વગરનો પ્રોડક્ટ";const meta=document.createElement("div");meta.className="meta";const date=document.createElement("div");date.textContent="ઉમેર્યાનો સમય: "+fmt(p.created_at);const source=document.createElement("div");source.textContent="Source: "+(p.source||"manual");const link=document.createElement("div");link.textContent=p.amazon_affiliate_link?"Amazon affiliate link: ઉપલબ્ધ":"Amazon affiliate link: ઉપલબ્ધ નથી";const badge=document.createElement("span");badge.className="pill";badge.textContent=p.amazon_affiliate_link?"Amazon જોડાયેલ":"લિંક તપાસો";meta.append(date,source,link,badge);body.append(h,meta);card.append(img,body);list.append(card)});$("status").textContent=filtered.length+" પ્રોડક્ટ દેખાય છે."}
+async function load(){ $("status").textContent="ડેટા લોડ થઈ રહ્યો છે…";$("refresh").disabled=true;try{await window.smartDealSupabaseReady;const client=window.smartDealSupabase;const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(!session){$("status").textContent="આ યાદી જોવા માટે Admin Panelમાં Sign In કરો.";return}const {data:admin,error:adminError}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).eq("role","admin").maybeSingle();if(adminError)throw adminError;if(!admin){$("status").textContent="આ એકાઉન્ટને Admin access નથી. Admin Panelમાં અધિકૃત એકાઉન્ટથી પ્રવેશ કરો.";return}
+let offset=0;const size=500;rows=[];while(true){const {data,error}=await client.from("products").select("id,product_name,product_image_url,amazon_affiliate_link,source,created_at").order("created_at",{ascending:false}).order("id",{ascending:true}).range(offset,offset+size-1);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<size)break;offset+=size}
+const now=Date.now(),week=7*24*60*60*1000;const weekly=rows.filter(p=>{const t=Date.parse(p.created_at||"");return Number.isFinite(t)&&t>=now-week&&t<=now}).length;
+$("total").textContent=rows.length.toLocaleString("en-IN");$("weekly").textContent=weekly.toLocaleString("en-IN");render();
+}catch(e){console.error(e);$("status").textContent="ડેટા લોડ થઈ શક્યો નથી: "+(e.message||"ફરી પ્રયાસ કરો.")}finally{$("refresh").disabled=false}}
+$("totalCard").addEventListener("click",()=>$("productsPanel").scrollIntoView({behavior:"smooth"}));$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);
+window.smartDealSupabaseReady.then(()=>{const c=window.smartDealSupabase;c.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")load();if(event==="SIGNED_OUT"){rows=[];$("total").textContent="—";$("weekly").textContent="—";$("list").replaceChildren();$("status").textContent="Admin Panelમાં ફરી Sign In કરો."}});load()}).catch(()=>{$("status").textContent="Supabase જોડાણ ઉપલબ્ધ નથી."});
+})();
+</script></body></html>
