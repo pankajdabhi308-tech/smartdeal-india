@@ -454,7 +454,7 @@ function openProductDetails(p){
 }
 document.addEventListener("click",e=>{
  const open=e.target.closest("[data-open-product]");
- if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){openProductDetails(p);return;}}
+ if(open){const p=allProducts.find(x=>String(x.id||"")===open.dataset.openProduct);if(p){const a=safeRetailerUrl(p.amazon,"amazon");if(a){e.preventDefault();window.open(a,"_blank","noopener,noreferrer");}return;}}
  const dot=e.target.closest("[data-showcase-dot]");
  if(dot){showShowcase(Number(dot.dataset.showcaseDot));return;}
 });
@@ -464,7 +464,7 @@ document.addEventListener("click",e=>{
  const t=e.target.closest("[data-detail-photo]");
  if(t){document.getElementById("detailImage").src=detailPhotoUrls[Number(t.dataset.detailPhoto)]||"";}
 });
-document.addEventListener("keydown",e=>{const item=e.target.closest("[data-open-product]");if(item&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const p=allProducts.find(x=>String(x.id||"")===item.dataset.openProduct);if(p)openProductDetails(p);}});
+document.addEventListener("keydown",e=>{const item=e.target.closest("[data-open-product]");if(item&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const p=allProducts.find(x=>String(x.id||"")===item.dataset.openProduct);if(p){const a=safeRetailerUrl(p.amazon,"amazon");if(a)window.open(a,"_blank","noopener,noreferrer");}}});
 document.getElementById("detailImageWrap").addEventListener("click",()=>{if(!detailPhotoUrls.length)return;galleryItems=detailPhotoUrls;galleryIndex=0;galleryShow();document.getElementById("photoGallery").classList.add("open");});
 document.getElementById("detailClose").addEventListener("click",()=>{document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";});
 document.getElementById("productDetails").addEventListener("click",e=>{if(e.target.id==="productDetails"){document.getElementById("productDetails").classList.remove("open");document.body.style.overflow="";}});
