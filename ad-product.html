@@ -20,13 +20,29 @@ input,button{font:inherit;border-radius:9px;padding:11px;border:1px solid #d7e0e
 @media(min-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:82px 1fr}.item img{width:82px;height:82px}}
 </style></head>
 <body>
-<header><a href="/app.html">‹ SmartDeal India App</a><h1>📦 Ad Product</h1><p>ઉમેરાયેલા પ્રોડક્ટ્સ, ઉમેર્યાનો સમય અને છેલ્લા 7 દિવસની ગણતરી</p></header>
+<header><a href="/app.html">‹ SmartDeal India App</a><h1>📦 Ad Product</h1><p>નવા Amazon પ્રોડક્ટ્સ ઉમેરો અને ઉમેરાયેલા પ્રોડક્ટ્સ જુઓ</p></header>
 <main>
 <section class="stats">
 <button class="stat" id="totalCard" type="button"><small>કુલ ઉમેરાયેલા પ્રોડક્ટ્સ · યાદી ખોલવા ટચ કરો</small><strong id="total">—</strong></button>
 <div class="stat"><small>છેલ્લા 7 દિવસમાં ઉમેરાયા</small><strong id="weekly">—</strong></div>
 </section>
-<section class="panel"><h2>⚙️ ઓટોમેટિક ચેક</h2><p class="status" id="auditStatus">છેલ્લી તપાસ લોડ થઈ રહી છે…</p><div class="meta" id="auditDetails">દર 6 કલાકે પ્રોડક્ટ લિંક, ફોટો, કિંમત અને ડુપ્લિકેટની તપાસ થશે. Amazon પેજ સ્ક્રેપ નહીં થાય.</div></section>
+<section class="panel"><h2>⚙️ ઓટોમેટિક ચેક</h2><p class="status" id="auditStatus">છેલ્લી તપાસ લોડ થઈ રહી છે…</p><div class="meta" id="auditDetails">દર 6 કલાકે ગુણવત્તા તપાસ થાય છે. નવી પ્રોડક્ટ અહીં અધિકૃત ફોટો, સાચી કિંમત અને સીધી Amazon લિંક સાથે ઉમેરો; આ ફોર્મ Amazon પરથી જાતે માહિતી ખેંચતું નથી.</div></section>
+<section class="panel" id="addProductPanel">
+<h2>➕ નવો Amazon પ્રોડક્ટ ઉમેરો</h2>
+<p class="status">ફક્ત સાચી અને ચકાસેલી માહિતી ભરો. ફોટો અને કિંમત વગર પ્રોડક્ટ ઉમેરાશે નહીં.</p>
+<form id="addProductForm">
+<div class="toolbar"><input id="newName" required maxlength="180" placeholder="પ્રોડક્ટનું પૂરું નામ"></div>
+<div class="toolbar">
+<input id="newPrice" required type="number" min="1" step="0.01" placeholder="કિંમત ₹">
+<input id="newCategory" required maxlength="60" placeholder="કેટેગરી (જેમ કે Mobiles)">
+</div>
+<div class="toolbar"><input id="newImage" required type="url" placeholder="અધિકૃત પ્રોડક્ટ ફોટાની HTTPS લિંક"></div>
+<div class="toolbar"><input id="newAmazon" required type="url" placeholder="Amazon.in પ્રોડક્ટ લિંક (/dp/ASIN)"></div>
+<div class="toolbar"><input id="newVideo" type="url" placeholder="અધિકૃત પ્રોડક્ટ વિડિયો લિંક (વૈકલ્પિક)"></div>
+<div class="toolbar"><input id="newDescription" required maxlength="1200" placeholder="ટૂંકી વિગતો / મુખ્ય ફીચર્સ"></div>
+<button id="addProductButton" type="submit">ચકાસો અને વેબસાઇટમાં ઉમેરો</button>
+<p class="status" id="addProductStatus" role="status" aria-live="polite">Admin તરીકે Sign In હોવું જરૂરી છે. ઉમેર્યા પછી પ્રોડક્ટ સાઇટ પર સક્રિય થશે.</p>
+</form></section>
 <section class="panel" id="productsPanel"><h2>બધા ઉમેરાયેલા પ્રોડક્ટ્સ</h2>
 <div class="toolbar"><input id="search" type="search" placeholder="પ્રોડક્ટનું નામ શોધો"><button id="refresh" type="button">ફરી લોડ કરો</button></div>
 <p class="status" id="status" role="status">લોડ થઈ રહ્યું છે…</p><div class="list" id="list"></div>
@@ -50,12 +66,31 @@ const fmt=v=>{if(!v)return "સમય ઉપલબ્ધ નથી";const d=new 
 async function loadAudit(){try{await window.smartDealSupabaseReady;const {data:{session}}=await window.smartDealSupabase.auth.getSession();if(!session)return;const {data:admin}=await window.smartDealSupabase.from("admin_users").select("user_id").eq("user_id",session.user.id).eq("role","admin").maybeSingle();if(!admin)return;const {data,error}=await window.smartDealSupabase.from("ad_product_automation_runs").select("*").order("checked_at",{ascending:false}).limit(1).maybeSingle();if(error)throw error;if(!data){$("auditStatus").textContent="હજુ ઓટોમેટિક તપાસનો રેકોર્ડ નથી.";return} $("auditStatus").textContent="છેલ્લી તપાસ: "+fmt(data.checked_at)+" · "+(data.status==="warning"?"⚠️ સુધારાની જરૂર":"✅ તપાસ પૂર્ણ");$("auditDetails").textContent="કુલ "+data.products_total+" · Amazon "+data.amazon_products+" · Affiliate link ખૂટે "+data.missing_affiliate_link+" · ફોટો ખૂટે "+data.missing_image+" · કિંમત ખૂટે "+data.missing_price+" · ડુપ્લિકેટ લિંક્સ "+data.duplicate_amazon_links+". "+data.note;}catch(e){$("auditStatus").textContent="ઓટોમેટિક ચેકની માહિતી મળી નથી."}}
 function render(){const q=$("search").value.trim().toLocaleLowerCase();const list=$("list");list.replaceChildren();const filtered=rows.filter(p=>String(p.product_name||"").toLocaleLowerCase().includes(q));if(!filtered.length){const d=document.createElement("div");d.className="empty";d.textContent=rows.length?"આ નામનો પ્રોડક્ટ મળ્યો નથી.":"હજુ કોઈ પ્રોડક્ટ ઉમેરાયો નથી.";list.append(d);return}
 filtered.forEach(p=>{const card=document.createElement("article");card.className="item";const img=document.createElement("img");img.src=safeUrl(p.product_image_url);img.alt=p.product_name||"Product";img.onerror=()=>img.style.visibility="hidden";const body=document.createElement("div");const h=document.createElement("h3");h.textContent=p.product_name||"નામ વગરનો પ્રોડક્ટ";const meta=document.createElement("div");meta.className="meta";const price=document.createElement("div");price.textContent="કિંમત: "+(Number(p.product_price)>0?"₹"+Number(p.product_price).toLocaleString("en-IN"):"ઉપલબ્ધ નથી");const category=document.createElement("div");category.textContent="કેટેગરી: "+(p.category||"Other");const date=document.createElement("div");date.textContent="ઉમેર્યાનો સમય: "+fmt(p.created_at);const source=document.createElement("div");source.textContent="Source: "+(p.source||"manual");const link=document.createElement("div");link.textContent=p.amazon_affiliate_link?"Amazon affiliate link: ઉપલબ્ધ":"Amazon affiliate link: ઉપલબ્ધ નથી";const video=document.createElement("div");video.textContent=p.video_url?"વિડિયો: ઉપલબ્ધ":"વિડિયો: ઉપલબ્ધ નથી";const badge=document.createElement("span");badge.className="pill";badge.textContent=p.is_active?"સાઇટ પર સક્રિય":"સાઇટ પર બંધ";meta.append(price,category,date,source,link,video,badge);body.append(h,meta);card.append(img,body);list.append(card)});$("status").textContent=filtered.length+" પ્રોડક્ટ દેખાય છે."}
+async function addProduct(event){
+event.preventDefault();const btn=$("addProductButton"),status=$("addProductStatus");btn.disabled=true;status.textContent="પ્રોડક્ટની માહિતી ચકાસાઈ રહી છે…";
+try{
+await window.smartDealSupabaseReady;const client=window.smartDealSupabase;
+const {data:{session},error:se}=await client.auth.getSession();if(se)throw se;if(!session)throw new Error("પહેલાં Admin Panelમાં Sign In કરો.");
+const {data:admin,error:ae}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).eq("role","admin").maybeSingle();if(ae)throw ae;if(!admin)throw new Error("આ એકાઉન્ટને Admin access નથી.");
+const name=$("newName").value.trim(),price=Number($("newPrice").value),category=$("newCategory").value.trim(),image=safeUrl($("newImage").value.trim()),desc=$("newDescription").value.trim(),video=$("newVideo").value.trim();
+if(!name||!Number.isFinite(price)||price<=0||!category||!image||!desc)throw new Error("નામ, સાચી કિંમત, કેટેગરી, ફોટો અને વિગતો જરૂરી છે.");
+let amazon;try{amazon=new URL($("newAmazon").value.trim())}catch{throw new Error("Amazon લિંક યોગ્ય નથી.");}
+if(amazon.protocol!=="https:"||!(amazon.hostname==="amazon.in"||amazon.hostname.endsWith(".amazon.in")))throw new Error("માત્ર Amazon.in ની HTTPS પ્રોડક્ટ લિંક સ્વીકારાય છે.");
+const m=amazon.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:\/|$)/i);if(!m)throw new Error("Amazon લિંકમાં સીધો 10 અક્ષરનો ASIN હોવો જરૂરી છે; search-result લિંક ન આપો.");
+const asin=m[1].toUpperCase();amazon.searchParams.set("tag","smartdealin02-21");
+const {data:dupe,error:de}=await client.from("products").select("id").or("external_product_id.eq."+asin+",amazon_affiliate_link.eq."+JSON.stringify(amazon.href)).limit(1);if(de)throw de;if(dupe&&dupe.length)throw new Error("આ Amazon પ્રોડક્ટ પહેલેથી ઉમેરાયેલો છે.");
+const payload={product_name:name,product_price:price,product_image_url:image,amazon_affiliate_link:amazon.href,category,description:desc,source:"manual",external_product_id:asin,product_url:"https://www.amazon.in/dp/"+asin,currency:"INR",is_active:true,video_url:video&&safeUrl(video)?safeUrl(video):null};
+const {data,error}=await client.from("products").insert(payload).select("id,product_name").single();if(error)throw error;
+status.textContent="✅ પ્રોડક્ટ સફળતાપૂર્વક ઉમેરાયો: "+data.product_name+" · ASIN "+asin;
+$("addProductForm").reset();await load();
+}catch(e){console.error(e);status.textContent="ઉમેરાયો નથી: "+(e.message||"માહિતી ચકાસો અને ફરી પ્રયાસ કરો.");}finally{btn.disabled=false}
+}
 async function load(){ $("status").textContent="ડેટા લોડ થઈ રહ્યો છે…";$("refresh").disabled=true;try{await window.smartDealSupabaseReady;const client=window.smartDealSupabase;const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError)throw sessionError;if(!session){$("status").textContent="આ યાદી જોવા માટે Admin Panelમાં Sign In કરો.";return}const {data:admin,error:adminError}=await client.from("admin_users").select("user_id").eq("user_id",session.user.id).eq("role","admin").maybeSingle();if(adminError)throw adminError;if(!admin){$("status").textContent="આ એકાઉન્ટને Admin access નથી. Admin Panelમાં અધિકૃત એકાઉન્ટથી પ્રવેશ કરો.";return}
 let offset=0;const size=500;rows=[];while(true){const {data,error}=await client.from("products").select("id,product_name,product_price,product_image_url,amazon_affiliate_link,video_url,category,is_active,source,created_at").order("created_at",{ascending:false}).order("id",{ascending:true}).range(offset,offset+size-1);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<size)break;offset+=size}
 const now=Date.now(),week=7*24*60*60*1000;const weekly=rows.filter(p=>{const t=Date.parse(p.created_at||"");return Number.isFinite(t)&&t>=now-week&&t<=now}).length;
 $("total").textContent=rows.length.toLocaleString("en-IN");$("weekly").textContent=weekly.toLocaleString("en-IN");render();loadAudit();
 }catch(e){console.error(e);$("status").textContent="ડેટા લોડ થઈ શક્યો નથી: "+(e.message||"ફરી પ્રયાસ કરો.")}finally{$("refresh").disabled=false}}
-$("totalCard").addEventListener("click",()=>$("productsPanel").scrollIntoView({behavior:"smooth"}));$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);
+$("addProductForm").addEventListener("submit",addProduct);$("totalCard").addEventListener("click",()=>$("productsPanel").scrollIntoView({behavior:"smooth"}));$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);
 window.smartDealSupabaseReady.then(()=>{const c=window.smartDealSupabase;c.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")load();if(event==="SIGNED_OUT"){rows=[];$("total").textContent="—";$("weekly").textContent="—";$("list").replaceChildren();$("status").textContent="Admin Panelમાં ફરી Sign In કરો."}});load()}).catch(e=>{$("status").textContent="ડેટા લોડ થઈ શક્યો નથી: "+(e.message||"Supabase જોડાણ ઉપલબ્ધ નથી.")});
 })();
 </script></body></html>
