@@ -41,7 +41,7 @@ jobs:
               namespace 'in.gokulsnacks.history'
               compileSdk 35
               defaultConfig {
-                  applicationId 'in.gokulsnacks.history'
+                  applicationId 'in.gokulsnacks.history.v2'
                   minSdk 23
                   targetSdk 35
                   versionCode 2
