@@ -1,0 +1,138 @@
+name: Build Gokul History APK v2
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-gokul-history-v2.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Create updated Gokul History app
+        run: |
+          mkdir -p app/src/main/java/in/gokulsnacks/history app/src/main/assets app/src/main/res/drawable-nodpi
+          curl -L --fail --silent --show-error "https://gokulsnacks.com/cdn/shop/files/Aboutus_Banner-02_36934eb9-4d4a-424c-a974-666376fc8c4a.jpg?v=1771410448&width=1200" -o app/src/main/assets/gokul-brand.jpg
+          cp app/src/main/assets/gokul-brand.jpg app/src/main/res/drawable-nodpi/gokul_icon.jpg
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "GokulHistory"
+          include(":app")
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'in.gokulsnacks.history'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'in.gokulsnacks.history'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 2
+                  versionName '1.1'
+              }
+          }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Gokul History" android:icon="@drawable/gokul_icon" android:usesCleartextTraffic="false" android:hardwareAccelerated="true">
+                  <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/java/in/gokulsnacks/history/MainActivity.java <<'EOF'
+          package in.gokulsnacks.history;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          public class MainActivity extends Activity {
+              private WebView web;
+              @Override public void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  web = new WebView(this);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setMediaPlaybackRequiresUserGesture(true);
+                  s.setLoadWithOverviewMode(true);
+                  s.setUseWideViewPort(true);
+                  web.setWebViewClient(new WebViewClient());
+                  web.setWebChromeClient(new WebChromeClient());
+                  setContentView(web);
+                  web.loadUrl("file:///android_asset/index.html");
+              }
+              @Override public void onBackPressed() {
+                  if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+              }
+          }
+          EOF
+          cat > app/src/main/assets/index.html <<'EOF'
+          <!doctype html><html lang="gu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102c83"><title>Gokul History</title>
+          <style>
+          *{box-sizing:border-box}body{margin:0;font-family:Arial,'Noto Sans Gujarati',sans-serif;background:#f3f6ff;color:#17264b}.hero{background:linear-gradient(135deg,#101f6f,#1748a0);color:white;text-align:center;padding:18px 16px 25px;border-radius:0 0 28px 28px}.brandphoto{width:100%;max-width:520px;height:178px;object-fit:cover;border-radius:18px;border:3px solid #ffd33d;box-shadow:0 8px 24px #071b4b66}.hero h1{margin:12px 0 5px;font-size:27px;letter-spacing:1px}.hero p{margin:5px 0;color:#fff4c2}.wrap{max-width:760px;margin:auto;padding:18px}.login{background:white;border-radius:20px;padding:20px;box-shadow:0 8px 24px #17264b14;margin:0 0 16px}.login h2{margin:0 0 8px;color:#163b91}.field{width:100%;padding:14px;border:1px solid #b8c8ee;border-radius:12px;font-size:17px;margin:8px 0}.btn{background:#f5bf22;color:#15265b;border:0;padding:13px 18px;border-radius:12px;font-weight:800;font-size:16px;width:100%;margin-top:8px}.small{font-size:13px;color:#63708d;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{background:white;border:1px solid #dce4fb;border-radius:18px;padding:18px 12px;text-align:center;box-shadow:0 5px 16px #17264b0d}.tile b{display:block;margin-top:9px;font-size:16px}.emoji{font-size:30px}.panel{display:none;background:white;border-radius:18px;padding:18px;margin-top:16px;line-height:1.75;box-shadow:0 5px 16px #17264b10}.panel h2{color:#143c9a;margin-top:0}.back{border:0;border-radius:20px;background:#163b91;color:white;padding:10px 17px;font-size:15px;margin-bottom:10px}.chip{display:inline-block;background:#e7edff;color:#193b89;border-radius:18px;padding:7px 11px;margin:4px;font-size:14px}.link{color:#0c48a0;font-weight:bold}.video{margin:14px 0;padding:10px;background:#f2f5ff;border-radius:15px}.video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}.video a{display:block;padding:8px 2px}.productimg{width:100%;border-radius:15px;margin:12px 0}li{margin:6px 0}
+          </style></head><body>
+          <header class="hero"><img class="brandphoto" src="gokul-brand.jpg" alt="Gokul Snacks ના ઉત્પાદનો"><h1>GOKUL SNACKS</h1><p>Gokul History • કંપનીનો પરિચય</p><p>ગુણવત્તા • સ્વાદ • વિશ્વાસ</p></header>
+          <main class="wrap">
+          <section class="login" id="login">
+            <h2>મોબાઇલ નંબરથી પ્રવેશ</h2>
+            <p>તમારો મોબાઇલ નંબર દાખલ કરો.</p>
+            <input id="phone" class="field" type="tel" inputmode="numeric" maxlength="10" placeholder="10 અંકનો મોબાઇલ નંબર">
+            <button class="btn" onclick="requestOtp()">OTP મોકલો</button>
+            <div id="otpArea" style="display:none"><input id="otp" class="field" inputmode="numeric" maxlength="6" placeholder="SMS OTP દાખલ કરો"><button class="btn" onclick="verifyOtp()">OTP ચકાસો</button></div>
+            <p class="small" id="loginMsg">સુરક્ષા માટે SMS OTP જરૂરી છે. OTP મોકલવાની સેવા હજી કંપનીના અધિકૃત SMS/Firebase એકાઉન્ટ સાથે જોડવાની બાકી છે; ખોટો કે બનાવટી OTP બતાવવામાં આવતો નથી.</p>
+          </section>
+          <div id="appContent" style="display:none"><div id="home"><h2>Gokul History</h2><p>ગોકુલ સ્નેક્સ વિશેની માહિતી, કંપનીનો ઇતિહાસ અને વિડિયો એક જ જગ્યાએ.</p>
+          <div class="grid">
+          <button class="tile" onclick="show('history')"><span class="emoji">📖</span><b>કંપનીનો ઇતિહાસ</b></button>
+          <button class="tile" onclick="show('founder')"><span class="emoji">👤</span><b>સ્થાપક અને ડિરેક્ટર</b></button>
+          <button class="tile" onclick="show('products')"><span class="emoji">🥨</span><b>પ્રોડક્ટ્સ અને કેટેગરી</b></button>
+          <button class="tile" onclick="show('media')"><span class="emoji">🎬</span><b>કંપનીના વિડિયો</b></button>
+          </div></div>
+          <section id="history" class="panel"><button class="back" onclick="home()">← પાછા</button><h2>કંપનીનો ઇતિહાસ</h2><p>Gokul Snacks Private Limited નમકીન, નાસ્તા, વેફર્સ અને બેકરી ઉત્પાદનોના ક્ષેત્રમાં કાર્યરત છે. કંપનીની સત્તાવાર માહિતી મુજબ હડવાણી પરિવારને નાસ્તા ઉત્પાદન ક્ષેત્રે 20 વર્ષથી વધુનો અનુભવ છે.</p><p>કંપની ગુણવત્તા, સ્વચ્છતા અને ગ્રાહક સંતોષ પર ભાર મૂકે છે. સત્તાવાર વેબસાઇટ મુજબ ઉત્પાદન સુવિધા 9 એકરમાં ફેલાયેલી છે અને ઉત્પાદન ક્ષમતા 3600 MT પ્રતિ મહિનો દર્શાવવામાં આવી છે.</p><a class="link" href="https://gokulsnacks.com/pages/about-us">સત્તાવાર કંપની માહિતી ખોલો</a></section>
+          <section id="founder" class="panel"><button class="back" onclick="home()">← પાછા</button><h2>સ્થાપક અને ડિરેક્ટર</h2><p>કંપનીના જાહેર રેકોર્ડ અને ઉપલબ્ધ કંપની માહિતીમાં Prafulchandra Vitthal Hadvaniનું નામ સ્થાપક/ડિરેક્ટર તરીકે દર્શાવવામાં આવે છે.</p><p class="small">વિગતવાર જીવનપરિચય અને અધિકૃત વ્યક્તિગત ફોટો જાહેર સત્તાવાર સ્રોતમાં ઉપલબ્ધ થાય ત્યારે ઉમેરાશે.</p></section>
+          <section id="products" class="panel"><button class="back" onclick="home()">← પાછા</button><h2>પ્રોડક્ટ કેટેગરી</h2><img class="productimg" src="gokul-brand.jpg" alt="Gokul products"><div><span class="chip">નમકીન</span><span class="chip">બેકરી પ્રોડક્ટ્સ</span><span class="chip">વેફર</span><span class="chip">પાપડ</span><span class="chip">ખાખરા</span><span class="chip">લોટ</span><span class="chip">નૂડલ્સ</span><span class="chip">કન્ફેક્શનરી</span><span class="chip">સ્નેક પેલેટ્સ</span><span class="chip">મગફળી</span><span class="chip">વેફર બિસ્કિટ</span><span class="chip">વેફર રોલ</span><span class="chip">ચણા</span><span class="chip">3D ફ્રાયમ્સ</span><span class="chip">પોપકોર્ન</span><span class="chip">કોર્ન વેરાયટી</span><span class="chip">બેવરેજિસ</span></div><a class="link" href="https://gokulsnacks.com/collections/all">સત્તાવાર પ્રોડક્ટ્સ જુઓ</a></section>
+          <section id="media" class="panel"><button class="back" onclick="home()">← પાછા</button><h2>Gokul Snacks – YouTube વિડિયો</h2><p>સર્ચમાં મળેલા કંપનીના સત્તાવાર Gokul Snacks ચેનલના વિડિયો અહીં ઉમેર્યા છે.</p>
+          <div class="video"><b>1. The Beginning – કંપનીની શરૂઆત અને ફેક્ટરી</b><iframe src="https://www.youtube-nocookie.com/embed/ZY2-n4SZgHE" title="Gokul Snacks The Beginning" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=ZY2-n4SZgHE">YouTube પર જુઓ</a></div>
+          <div class="video"><b>2. Dealership Meet 2024 – Praful Hadvani Speech</b><iframe src="https://www.youtube-nocookie.com/embed/c433-wQKC2A" title="Gokul Snacks Dealership Meet 2024 Praful Hadvani Speech" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=c433-wQKC2A">YouTube પર જુઓ</a></div>
+          <a class="link" href="https://www.youtube.com/results?search_query=Gokul+Snacks+Private+Limited">YouTube પર Gokul Snacksના બીજા વિડિયો શોધો</a>
+          <p class="small">આ શોધમાં મળેલા બે ચકાસેલા વિડિયો ઉમેર્યા છે. ચેનલના દરેક વિડિયોની સંપૂર્ણ યાદી જાહેર સર્ચથી નિશ્ચિત થઈ શકી નથી.</p></section></div>
+          </main><script>
+          function requestOtp(){const p=document.getElementById('phone').value.replace(/\D/g,'');if(!/^[6-9]\d{9}$/.test(p)){document.getElementById('loginMsg').textContent='કૃપા કરીને સાચો 10 અંકનો ભારતીય મોબાઇલ નંબર દાખલ કરો.';return;}document.getElementById('otpArea').style.display='block';document.getElementById('loginMsg').textContent='મોબાઇલ નંબર નોંધાયો. SMS OTP મોકલવા માટે કંપનીની અધિકૃત OTP સેવા જોડવાની બાકી છે. હાલમાં OTP મોકલાયો નથી.';}
+          function verifyOtp(){document.getElementById('loginMsg').textContent='સાચી SMS OTP સેવા જોડાયા પછી જ પ્રવેશ મળશે. સુરક્ષા માટે OTP વિના એપ ખોલાતી નથી.';}
+          function show(id){document.getElementById('home').style.display='none';document.querySelectorAll('.panel').forEach(x=>x.style.display='none');document.getElementById(id).style.display='block';window.scrollTo(0,0)}
+          function home(){document.querySelectorAll('.panel').forEach(x=>x.style.display='none');document.getElementById('home').style.display='block';window.scrollTo(0,0)}
+          </script></body></html>
+          EOF
+      - name: Build APK
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gokul-History-APK-v2
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
