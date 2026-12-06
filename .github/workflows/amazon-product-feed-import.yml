@@ -9,6 +9,7 @@ on:
     paths:
       - ".github/workflows/amazon-product-feed-import.yml"
       - "scripts/import-amazon-feed.mjs"
+      - "scripts/fetch-amazon-creators-feed.mjs"
       - "data/amazon-product-feed.csv"
 
 permissions:
@@ -29,6 +30,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Validate Amazon feed scripts
+        run: |
+          node --check scripts/fetch-amazon-creators-feed.mjs
+          node --check scripts/import-amazon-feed.mjs
+      - name: Fetch verified products from Amazon Creators API
+        env:
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+          AMAZON_CREATORS_CREDENTIAL_VERSION: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_VERSION }}
+          FEED_FILE: data/amazon-product-feed.csv
+        run: |
+          if [ -z "$AMAZON_CREATORS_CLIENT_ID" ] || [ -z "$AMAZON_CREATORS_CLIENT_SECRET" ]; then
+            echo "Creators API credentials are not configured yet; preserving the existing verified feed."
+            exit 0
+          fi
+          node scripts/fetch-amazon-creators-feed.mjs
       - name: Import verified feed rows
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
