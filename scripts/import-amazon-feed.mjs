@@ -29,6 +29,7 @@ function parseCsv(text) {
 
 const csv = await readFile(file, "utf8");
 const records = parseCsv(csv);
+if (records.length === 0) throw new Error("Amazon feed is empty. No products were imported; add only verified, currently checked Amazon product rows.");
 const base = supabaseUrl.replace(/\/$/, "") + "/rest/v1";
 const headers = { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" };
 const counters = { rows: records.length, inserted: 0, updated: 0, skipped: 0, errors: 0 };
