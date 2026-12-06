@@ -58,7 +58,7 @@ for (const r of records) {
       product_name: r.name.slice(0,180), product_price: price,
       product_image_url: r.image_url, amazon_affiliate_link: amazon.href,
       category: r.category.slice(0,60), description: r.description.slice(0,1200),
-      source: "amazon_feed", external_product_id: asin,
+      source: "amazon", external_product_id: asin,
       product_url: "https://www.amazon.in/dp/" + asin, currency: "INR",
       is_active: true, video_url: null
     };
