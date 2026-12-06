@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/amazon-product-feed-import.yml"
+      - "scripts/import-amazon-feed.mjs"
+      - "data/amazon-product-feed.csv"
 
 permissions:
   contents: read
