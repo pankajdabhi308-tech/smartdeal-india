@@ -52,7 +52,19 @@ const runId = runRows?.[0]?.id;
 if (!runId) throw new Error("Could not create Amazon sync run record.");
 
 try {
-  if (records.length === 0) throw new Error("Amazon feed is empty. Supabase connection passed, but no products were imported; add only verified, currently checked Amazon product rows.");
+  // An empty verified feed is a normal no-op until Amazon API access is available.
+  // Keep the run green while clearly recording that zero products were imported.
+  if (records.length === 0) {
+    await request("/affiliate_sync_runs?id=eq." + encodeURIComponent(runId), {
+      method: "PATCH", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        status: "success", finished_at: new Date().toISOString(),
+        products_seen: 0, products_added: 0, products_updated: 0,
+        error_message: "No verified Amazon feed rows yet; no products were imported."
+      })
+    });
+    console.log("NO-OP: feed is empty; Supabase connection and sync logging succeeded.");
+  } else {
   for (const r of records) {
     try {
       const asin = (r.asin || "").toUpperCase();
@@ -116,6 +128,7 @@ try {
   });
   console.log("IMPORT SUMMARY", JSON.stringify(counters));
   if (counters.errors) process.exitCode = 1;
+  }
 } catch (error) {
   await request("/affiliate_sync_runs?id=eq." + encodeURIComponent(runId), {
     method: "PATCH", headers: { Prefer: "return=minimal" },
