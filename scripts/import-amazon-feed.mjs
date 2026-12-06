@@ -29,9 +29,9 @@ function parseCsv(text) {
 
 const csv = await readFile(file, "utf8");
 const records = parseCsv(csv);
-if (records.length === 0) throw new Error("Amazon feed is empty. No products were imported; add only verified, currently checked Amazon product rows.");
 const base = supabaseUrl.replace(/\/$/, "") + "/rest/v1";
-const headers = { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" };
+// Supabase sb_secret_* keys are opaque API keys, not JWTs. Send them only via apikey.
+const headers = { apikey: serviceKey, "Content-Type": "application/json" };
 const counters = { rows: records.length, inserted: 0, updated: 0, skipped: 0, errors: 0 };
 const now = Date.now();
 const startedAt = new Date().toISOString();
@@ -52,6 +52,7 @@ const runId = runRows?.[0]?.id;
 if (!runId) throw new Error("Could not create Amazon sync run record.");
 
 try {
+  if (records.length === 0) throw new Error("Amazon feed is empty. Supabase connection passed, but no products were imported; add only verified, currently checked Amazon product rows.");
   for (const r of records) {
     try {
       const asin = (r.asin || "").toUpperCase();
