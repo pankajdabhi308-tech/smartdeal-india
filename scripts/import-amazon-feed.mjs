@@ -26,53 +26,98 @@ function parseCsv(text) {
   for (const key of required) if (!headers.includes(key)) throw new Error("CSV missing required column: " + key);
   return rows.map(values => Object.fromEntries(headers.map((h, i) => [h, (values[i] || "").trim()])));
 }
+
 const csv = await readFile(file, "utf8");
 const records = parseCsv(csv);
-const base = supabaseUrl.replace(/\/$/, "") + "/rest/v1/products";
+const base = supabaseUrl.replace(/\/$/, "") + "/rest/v1";
 const headers = { apikey: serviceKey, Authorization: "Bearer " + serviceKey, "Content-Type": "application/json" };
-const counters = { rows: records.length, inserted: 0, skipped: 0, errors: 0 };
+const counters = { rows: records.length, inserted: 0, updated: 0, skipped: 0, errors: 0 };
 const now = Date.now();
+const startedAt = new Date().toISOString();
 
-for (const r of records) {
-  try {
-    const asin = (r.asin || "").toUpperCase();
-    const price = Number(r.price);
-    const checkedAt = Date.parse(r.checked_at);
-    let amazon;
-    try { amazon = new URL(r.amazon_url); } catch { throw new Error("Invalid Amazon URL"); }
-    if (!/^[A-Z0-9]{10}$/.test(asin)) throw new Error("Invalid ASIN");
-    if (!r.name || !r.category || !r.description || !Number.isFinite(price) || price <= 0) throw new Error("Missing name/category/description or invalid price");
-    if (!/^https:$/.test(amazon.protocol) || !["amazon.in","www.amazon.in"].includes(amazon.hostname) || !new RegExp("^/(?:dp|gp/product)/" + asin + "(?:/|$)", "i").test(amazon.pathname)) throw new Error("Amazon URL must be a direct amazon.in product URL matching the ASIN");
-    if (!r.image_url || !/^https:\/\//i.test(r.image_url)) throw new Error("Image URL must be HTTPS");
-    if (!Number.isFinite(checkedAt) || checkedAt > now + 5 * 60_000 || now - checkedAt > 24 * 60 * 60_000) throw new Error("Price check is older than 24 hours");
-    amazon.searchParams.set("tag", "smartdealin02-21");
-
-    const duplicateUrl = new URL(base);
-    duplicateUrl.search = new URLSearchParams({ select: "id,source", external_product_id: "eq." + asin, limit: "1" });
-    const duplicateResponse = await fetch(duplicateUrl, { headers });
-    if (!duplicateResponse.ok) throw new Error("Duplicate check failed: " + duplicateResponse.status);
-    const duplicates = await duplicateResponse.json();
-    if (duplicates.length) { counters.skipped++; console.log("SKIP duplicate", asin, duplicates[0].source); continue; }
-
-    const payload = {
-      product_name: r.name.slice(0,180), product_price: price,
-      product_image_url: r.image_url, amazon_affiliate_link: amazon.href,
-      category: r.category.slice(0,60), description: r.description.slice(0,1200),
-      source: "amazon", external_product_id: asin,
-      product_url: "https://www.amazon.in/dp/" + asin, currency: "INR",
-      is_active: true, video_url: null
-    };
-    const response = await fetch(base, {
-      method: "POST", headers: { ...headers, Prefer: "return=representation" },
-      body: JSON.stringify(payload)
-    });
-    if (response.status === 409) { counters.skipped++; continue; }
-    if (!response.ok) throw new Error("Supabase insert failed: " + response.status + " " + (await response.text()).slice(0,300));
-    counters.inserted++;
-    console.log("IMPORTED", asin, r.name);
-  } catch (error) {
-    counters.errors++; console.error("ROW ERROR", r.asin || "(no ASIN)", error.message);
-  }
+async function request(path, options = {}) {
+  const response = await fetch(base + path, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+  const body = await response.text();
+  if (!response.ok) throw new Error("Supabase " + response.status + ": " + body.slice(0, 300));
+  return body ? JSON.parse(body) : null;
 }
-console.log("IMPORT SUMMARY", JSON.stringify(counters));
-if (counters.errors) process.exitCode = 1;
+
+const runRows = await request("/affiliate_sync_runs", {
+  method: "POST",
+  headers: { Prefer: "return=representation" },
+  body: JSON.stringify({ source: "amazon", status: "running", started_at: startedAt, products_seen: records.length })
+});
+const runId = runRows?.[0]?.id;
+if (!runId) throw new Error("Could not create Amazon sync run record.");
+
+try {
+  for (const r of records) {
+    try {
+      const asin = (r.asin || "").toUpperCase();
+      const price = Number(r.price);
+      const checkedAt = Date.parse(r.checked_at);
+      let amazon;
+      try { amazon = new URL(r.amazon_url); } catch { throw new Error("Invalid Amazon URL"); }
+      if (!/^[A-Z0-9]{10}$/.test(asin)) throw new Error("Invalid ASIN");
+      if (!r.name || !r.category || !r.description || !Number.isFinite(price) || price <= 0) throw new Error("Missing name/category/description or invalid price");
+      if (amazon.protocol !== "https:" || !["amazon.in","www.amazon.in"].includes(amazon.hostname) || !new RegExp("^/(?:dp|gp/product)/" + asin + "(?:/|$)", "i").test(amazon.pathname)) throw new Error("Amazon URL must be a direct amazon.in product URL matching the ASIN");
+      if (!r.image_url || !/^https:\/\//i.test(r.image_url)) throw new Error("Image URL must be HTTPS");
+      if (!Number.isFinite(checkedAt) || checkedAt > now + 5 * 60_000 || now - checkedAt > 24 * 60 * 60_000) throw new Error("Price check is older than 24 hours");
+      amazon.searchParams.set("tag", "smartdealin02-21");
+
+      const query = new URLSearchParams({ select: "id,source", external_product_id: "eq." + asin, limit: "1" });
+      const duplicates = await request("/products?" + query.toString());
+      const payload = {
+        product_name: r.name.slice(0,180), product_price: price,
+        product_image_url: r.image_url, image_urls: [r.image_url],
+        amazon_affiliate_link: amazon.href,
+        category: r.category.slice(0,60), description: r.description.slice(0,1200),
+        source: "amazon", external_product_id: asin,
+        product_url: "https://www.amazon.in/dp/" + asin, currency: "INR",
+        is_active: true, price_checked_at: new Date(checkedAt).toISOString(),
+        last_synced_at: new Date().toISOString(), video_url: null
+      };
+
+      if (duplicates.length) {
+        if (duplicates[0].source !== "amazon") {
+          counters.skipped++;
+          console.log("SKIP existing non-Amazon record", asin);
+          continue;
+        }
+        await request("/products?id=eq." + encodeURIComponent(duplicates[0].id), {
+          method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload)
+        });
+        counters.updated++;
+        console.log("UPDATED", asin, r.name);
+      } else {
+        await request("/products", {
+          method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload)
+        });
+        counters.inserted++;
+        console.log("IMPORTED", asin, r.name);
+      }
+    } catch (error) {
+      counters.errors++;
+      console.error("ROW ERROR", r.asin || "(no ASIN)", error.message);
+    }
+  }
+
+  const status = counters.errors ? (counters.inserted + counters.updated > 0 ? "partial" : "failed") : "success";
+  await request("/affiliate_sync_runs?id=eq." + encodeURIComponent(runId), {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      status, finished_at: new Date().toISOString(),
+      products_seen: counters.rows, products_added: counters.inserted,
+      products_updated: counters.updated,
+      error_message: counters.errors ? counters.errors + " row(s) failed validation or import; inspect workflow logs." : null
+    })
+  });
+  console.log("IMPORT SUMMARY", JSON.stringify(counters));
+  if (counters.errors) process.exitCode = 1;
+} catch (error) {
+  await request("/affiliate_sync_runs?id=eq." + encodeURIComponent(runId), {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ status: "failed", finished_at: new Date().toISOString(), error_message: error.message.slice(0,1000) })
+  });
+  throw error;
+}
