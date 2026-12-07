@@ -88,8 +88,8 @@ try {
         category: r.category.slice(0,60), description: r.description.slice(0,1200),
         source: "amazon", external_product_id: asin,
         product_url: "https://www.amazon.in/dp/" + asin, currency: "INR",
-        is_active: true, price_checked_at: new Date(checkedAt).toISOString(),
-        last_synced_at: new Date().toISOString(), video_url: null
+        price_checked_at: new Date(checkedAt).toISOString(),
+        last_synced_at: new Date().toISOString()
       };
 
       if (duplicates.length) {
