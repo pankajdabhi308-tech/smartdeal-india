@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { findExistingProductByAsin } from "./amazon-product-identity.mjs";
 
 const required = ["asin","name","price","image_url","category","description","amazon_url","checked_at"];
 const file = process.env.FEED_FILE || "data/amazon-product-feed.csv";
@@ -65,6 +66,10 @@ try {
     });
     console.log("NO-OP: feed is empty; Supabase connection and sync logging succeeded.");
   } else {
+  // Load the existing identity fields once. Legacy Amazon rows may have no external_product_id,
+  // so direct Amazon India product URLs are also checked for ASIN collisions.
+  const existingProducts = await request("/products?select=id,source,external_product_id,product_url,amazon_affiliate_link&limit=1000");
+
   for (const r of records) {
     try {
       const asin = (r.asin || "").toUpperCase();
@@ -79,8 +84,7 @@ try {
       if (!Number.isFinite(checkedAt) || checkedAt > now + 5 * 60_000 || now - checkedAt > 24 * 60 * 60_000) throw new Error("Price check is older than 24 hours");
       amazon.searchParams.set("tag", "smartdealin02-21");
 
-      const query = new URLSearchParams({ select: "id,source", external_product_id: "eq." + asin, limit: "1" });
-      const duplicates = await request("/products?" + query.toString());
+      const duplicate = findExistingProductByAsin(existingProducts, asin);
       const payload = {
         product_name: r.name.slice(0,180), product_price: price,
         product_image_url: r.image_url, image_urls: [r.image_url],
@@ -92,21 +96,22 @@ try {
         last_synced_at: new Date().toISOString()
       };
 
-      if (duplicates.length) {
-        if (duplicates[0].source !== "amazon") {
+      if (duplicate) {
+        if (duplicate.source !== "amazon") {
           counters.skipped++;
           console.log("SKIP existing non-Amazon record", asin);
           continue;
         }
-        await request("/products?id=eq." + encodeURIComponent(duplicates[0].id), {
+        await request("/products?id=eq." + encodeURIComponent(duplicate.id), {
           method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload)
         });
         counters.updated++;
         console.log("UPDATED", asin, r.name);
       } else {
-        await request("/products", {
-          method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(payload)
+        const insertedRows = await request("/products", {
+          method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload)
         });
+        if (insertedRows?.[0]) existingProducts.push(insertedRows[0]);
         counters.inserted++;
         console.log("IMPORTED", asin, r.name);
       }
