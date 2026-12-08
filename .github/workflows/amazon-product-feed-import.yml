@@ -9,6 +9,8 @@ on:
     paths:
       - ".github/workflows/amazon-product-feed-import.yml"
       - "scripts/import-amazon-feed.mjs"
+      - "scripts/amazon-product-identity.mjs"
+      - "scripts/amazon-product-identity.test.mjs"
       - "scripts/fetch-amazon-creators-feed.mjs"
       - "data/amazon-product-feed.csv"
 
@@ -34,6 +36,7 @@ jobs:
         run: |
           node --check scripts/fetch-amazon-creators-feed.mjs
           node --check scripts/import-amazon-feed.mjs
+          node --test scripts/amazon-product-identity.test.mjs
       - name: Fetch verified products from Amazon Creators API
         env:
           AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
