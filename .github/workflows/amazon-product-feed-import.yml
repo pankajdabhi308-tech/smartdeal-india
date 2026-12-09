@@ -38,6 +38,7 @@ jobs:
           node --check scripts/import-amazon-feed.mjs
           node --test scripts/amazon-product-identity.test.mjs
       - name: Fetch verified products from Amazon Creators API
+        id: creators_api
         env:
           AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
           AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
@@ -45,11 +46,14 @@ jobs:
           FEED_FILE: data/amazon-product-feed.csv
         run: |
           if [ -z "$AMAZON_CREATORS_CLIENT_ID" ] || [ -z "$AMAZON_CREATORS_CLIENT_SECRET" ]; then
-            echo "Creators API credentials are not configured yet; preserving the existing verified feed."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Creators API credentials are missing; skipping fetch and import. No sync run will be recorded as successful."
             exit 0
           fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
           node scripts/fetch-amazon-creators-feed.mjs
       - name: Import verified feed rows
+        if: steps.creators_api.outputs.configured == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
