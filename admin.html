@@ -700,7 +700,7 @@ async function saveProductToDatabase(product) {
   const row={
     product_name:product.name, product_price:product.price, old_price:product.oldPrice||null, product_image_url:product.image, image_urls:product.images||[], video_url:product.videoUrl||null, availability:product.availability||"unknown",
     amazon_affiliate_link:amazon,
-    category:product.category, description:product.description||null, is_active:true,
+    category:product.category, description:product.description||null, is_active:existing ? existing.active : true,
     is_featured:product.featured, updated_at:new Date().toISOString()
   };
   let query;
