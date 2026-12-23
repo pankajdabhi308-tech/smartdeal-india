@@ -407,6 +407,19 @@ Admin access માટે અધિકૃત administrator accountથી Sign In
 <div class="stat-box">Active Products Needing Price Check<h2 id="priceCheckNeeded">0</h2><small>Never checked or older than 7 days</small></div>
 <div class="stat-box">Categories<h2 id="totalCategories">0</h2></div>
 </div>
+<div class="form-box" id="productQualityReport" aria-live="polite">
+  <h2>🧾 Product Quality Report</h2>
+  <p class="note">આ રિપોર્ટ હાલના Database Records પરથી ગણાય છે. ખાલી માહિતી આપમેળે ભરાતી નથી અને કોઈ Product અહીંથી Delete થતો નથી.</p>
+  <div class="affiliate-grid">
+    <div class="affiliate-stat"><span>Missing Images</span><strong id="qualityMissingImages">—</strong></div>
+    <div class="affiliate-stat"><span>Invalid Prices</span><strong id="qualityInvalidPrices">—</strong></div>
+    <div class="affiliate-stat"><span>Missing Product URLs</span><strong id="qualityMissingUrls">—</strong></div>
+    <div class="affiliate-stat"><span>Missing Marketplace IDs</span><strong id="qualityMissingIds">—</strong></div>
+    <div class="affiliate-stat"><span>Missing Amazon Links</span><strong id="qualityMissingAmazon">—</strong></div>
+    <div class="affiliate-stat"><span>Missing Flipkart Links</span><strong id="qualityMissingFlipkart">—</strong></div>
+  </div>
+  <p id="qualityReportNote" role="status" style="margin:8px 0;color:#475569">Report is calculated after products load.</p>
+</div>
 <div class="form-box" id="affiliateDashboard"><h2>💰 Affiliate Income Dashboard</h2><p class="note">આ રિપોર્ટમાં Supabaseના affiliate_commissions રેકોર્ડ દેખાશે. Amazonની વાસ્તવિક કમાણી આપમેળે આવતી નથી; રિપોર્ટ/APIથી દાખલ થયેલા રેકોર્ડ જ અહીં ગણાશે.</p><div class="buttons" style="margin-top:0;margin-bottom:14px"><button class="primary" id="refreshAffiliate" type="button">↻ Refresh Income</button><label style="display:flex;align-items:center;gap:8px">Status<select id="affiliateStatusFilter" style="width:auto;padding:9px"><option value="All">All</option><option value="reported">Reported</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="paid">Paid</option><option value="reversed">Reversed</option></select></label></div><p id="affiliateMessage" role="status" style="margin:8px 0;color:#475569">Loading commission records…</p><div class="affiliate-grid"><div class="affiliate-stat"><span>Records Loaded</span><strong id="affiliateCount">0</strong></div><div class="affiliate-stat"><span>Total Commission</span><strong id="affiliateTotal">₹0.00</strong></div><div class="affiliate-stat"><span>Approved</span><strong id="affiliateApproved">₹0.00</strong></div><div class="affiliate-stat"><span>Paid</span><strong id="affiliatePaid">₹0.00</strong></div></div><div class="affiliate-table-wrap"><table class="affiliate-table"><thead><tr><th>Date</th><th>Retailer</th><th>Product / Order Ref.</th><th>Commission</th><th>Status</th></tr></thead><tbody id="affiliateRows"><tr><td colspan="5">No records loaded.</td></tr></tbody></table></div><small style="display:block;margin-top:10px;color:#64748b">Adminને ઉપલબ્ધ બધા commission records 500-500ની બેચમાં લોડ થાય છે.</small></div>
 
 <div class="form-box" id="trafficDashboard"><h2>📊 Website Traffic & Affiliate Clicks</h2><p id="trafficMessage" role="status" style="margin:8px 0;color:#475569">Loading website analytics…</p><div class="affiliate-grid"><div class="affiliate-stat"><span>Page Visits</span><strong id="trafficVisits">—</strong></div><div class="affiliate-stat"><span>All Affiliate Clicks</span><strong id="trafficClicks">—</strong></div><div class="affiliate-stat"><span>Amazon Clicks</span><strong id="trafficAmazon">—</strong></div></div><div class="buttons"><button class="primary" id="refreshTraffic" type="button">↻ Refresh Traffic</button></div></div>
@@ -649,7 +662,7 @@ async function loadAdminProducts() {
   const rows=[];
   while(true) {
     const {data,error}=await window.smartDealSupabase.from("products")
-      .select("id,product_name,product_price,old_price,product_image_url,image_urls,video_url,amazon_affiliate_link,category,description,is_active,is_featured,availability,price_checked_at,source,created_at")
+      .select("id,product_name,product_price,old_price,product_image_url,image_urls,video_url,amazon_affiliate_link,flipkart_affiliate_link,external_product_id,product_url,category,description,is_active,is_featured,availability,price_checked_at,source,created_at")
       .order("created_at",{ascending:false})
       .order("id",{ascending:true})
       .range(offset,offset+pageSize-1);
@@ -662,6 +675,7 @@ async function loadAdminProducts() {
   liveProducts=rows.map(p=>({
     id:p.id,name:p.product_name,price:Number(p.product_price),oldPrice:Number(p.old_price||0),image:p.product_image_url||"", images:Array.isArray(p.image_urls)?p.image_urls:[], videoUrl:p.video_url||"", availability:p.availability||"unknown", priceCheckedAt:p.price_checked_at||null, source:p.source||"manual",
     amazon:safeRetailerUrl(p.amazon_affiliate_link,"amazon"),
+    flipkartAffiliateLink:p.flipkart_affiliate_link||"", externalProductId:p.external_product_id||"", productUrl:p.product_url||"",
     category:p.category||"Other",description:p.description||"",featured:p.is_featured===true,
     active:p.is_active!==false
   }));
@@ -854,6 +868,19 @@ function updateStats() {
   document.getElementById("priceCheckNeeded").textContent = needsPriceCheck.toLocaleString("en-IN");
   const categories = [...new Set(active.map(p => p.category).filter(Boolean))];
   document.getElementById("totalCategories").textContent = categories.length;
+
+  // Read-only quality counters: marketplace IDs are required only for imported retailer records.
+  const missingImages=products.filter(p=>!String(p.image||"").trim()).length;
+  const invalidPrices=products.filter(p=>!Number.isFinite(Number(p.price))||Number(p.price)<=0).length;
+  const missingUrls=products.filter(p=>!String(p.productUrl||"").trim()).length;
+  const marketplace=products.filter(p=>["amazon","flipkart"].includes(String(p.source||"").toLowerCase()));
+  const missingIds=marketplace.filter(p=>!String(p.externalProductId||"").trim()).length;
+  const missingAmazon=products.filter(p=>String(p.source||"").toLowerCase()==="amazon"&&!String(p.amazon||"").trim()).length;
+  const missingFlipkart=products.filter(p=>String(p.source||"").toLowerCase()==="flipkart"&&!String(p.flipkartAffiliateLink||"").trim()).length;
+  const qualityValues={qualityMissingImages:missingImages,qualityInvalidPrices:invalidPrices,qualityMissingUrls:missingUrls,qualityMissingIds:missingIds,qualityMissingAmazon:missingAmazon,qualityMissingFlipkart:missingFlipkart};
+  Object.entries(qualityValues).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value.toLocaleString("en-IN");});
+  const note=document.getElementById("qualityReportNote");
+  if(note) note.textContent="Read-only report: "+products.length+" records checked. Verify retailer data from approved sources before editing.";
 }
 document.getElementById("image").addEventListener("input",function() {
 
