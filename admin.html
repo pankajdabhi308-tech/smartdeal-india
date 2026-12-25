@@ -870,7 +870,7 @@ function updateStats() {
   document.getElementById("totalCategories").textContent = categories.length;
 
   // Read-only quality counters: marketplace IDs are required only for imported retailer records.
-  const missingImages=products.filter(p=>!String(p.image||"").trim()).length;
+  const missingImages=products.filter(p=>!String(p.image||"").trim()&&!(Array.isArray(p.images)&&p.images.some(url=>typeof url==="string"&&url.trim()))).length;
   const invalidPrices=products.filter(p=>!Number.isFinite(Number(p.price))||Number(p.price)<=0).length;
   const missingUrls=products.filter(p=>!String(p.productUrl||"").trim()).length;
   const marketplace=products.filter(p=>["amazon","flipkart"].includes(String(p.source||"").toLowerCase()));
