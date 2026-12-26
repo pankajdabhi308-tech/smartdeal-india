@@ -863,7 +863,7 @@ function updateStats() {
   document.getElementById("totalProducts").textContent = products.length;
   document.getElementById("activeProducts").textContent = active.length.toLocaleString("en-IN");
   document.getElementById("amazonProducts").textContent = countLinks("amazon");
-  document.getElementById("imageProducts").textContent = active.filter(p => String(p.image || "").trim()).length.toLocaleString("en-IN");
+  document.getElementById("imageProducts").textContent = active.filter(p => String(p.image || "").trim() || (Array.isArray(p.images) && p.images.some(url => typeof url === "string" && url.trim()))).length.toLocaleString("en-IN");
   document.getElementById("featuredProducts").textContent = active.filter(p => p.featured === true).length;
   document.getElementById("priceCheckNeeded").textContent = needsPriceCheck.toLocaleString("en-IN");
   const categories = [...new Set(active.map(p => p.category).filter(Boolean))];
