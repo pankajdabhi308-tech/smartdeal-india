@@ -781,6 +781,20 @@ function safeRetailerUrl(value,retailer) {
   }
 }
 
+function safeFlipkartAffiliateUrl(value) {
+  const normalized=safeUrl(value);
+  if(!normalized) return "";
+  try {
+    const url=new URL(normalized);
+    if(url.protocol!=="https:"||url.username||url.password||url.port) return "";
+    const host=url.hostname.toLowerCase().replace(/\.$/,"");
+    const allowed=["flipkart.com","fkrt.it"];
+    return allowed.some(domain=>host===domain||host.endsWith("."+domain)) ? url.href : "";
+  } catch(error) {
+    return "";
+  }
+}
+
 async function loadTrafficDashboard(){
  const msg=document.getElementById("trafficMessage");if(!msg||!window.smartDealSupabase)return;
  msg.textContent="Loading website analytics…";
@@ -1261,16 +1275,14 @@ async function importProducts(event) {
       const oldRaw=importValue(p,["oldprice","old_price","mrp","list_price"]);
       const oldPrice=oldRaw===""?null:Number(oldRaw);
       const amazonRaw=String(importValue(p,["amazon","amazon_affiliate_link","amazon_link"])).trim();
-      const legacyFlipkartRaw=String(importValue(p,["flipkart","flipkart_affiliate_link","flipkart_link"])).trim();
+      const flipkartRaw=String(importValue(p,["flipkart","flipkart_affiliate_link","flipkart_link"])).trim();
       const amazon=amazonRaw?safeRetailerUrl(amazonRaw,"amazon"):"";
+      const flipkart=flipkartRaw?safeFlipkartAffiliateUrl(flipkartRaw):"";
       const availability=String(importValue(p,["availability","stock_status"])||"unknown").toLowerCase();
-      if(legacyFlipkartRaw){
-        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": Flipkart is paused; only Amazon links are accepted."); continue;
-      }
-      if(!name||!Number.isFinite(price)||price<=0||!category||!image||!amazon||
+      if(!name||!Number.isFinite(price)||price<=0||!category||!image||(!amazon&&!flipkart)||
          (oldPrice!==null&&(!Number.isFinite(oldPrice)||oldPrice<0))||
-         (amazonRaw&&!amazon)){
-        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": requires a product name, positive price, category, image URL, and a valid HTTPS Amazon affiliate link."); continue;
+         (amazonRaw&&!amazon)||(flipkartRaw&&!flipkart)){
+        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": requires a name, positive price, category, HTTPS image, and at least one valid HTTPS Amazon or Flipkart affiliate link."); continue;
       }
       const nameMatches=existing.filter(x=>String(x.name).trim().toLowerCase()===name.toLowerCase());
       if(nameMatches.length>1){
@@ -1278,14 +1290,18 @@ async function importProducts(event) {
         continue;
       }
       const match=nameMatches[0]||null;
-      if(match&&match.amazon!==amazon){
-        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": Amazon link differs from the existing same-name product; skipped to avoid overwriting the wrong listing. Use Edit in Admin for an intentional change.");
+      if(match&&(match.amazon!==amazon||match.flipkartAffiliateLink!==flipkart)){
+        skipped++; if(errors.length<8)errors.push("Row "+(n+2)+": retailer link differs from the existing same-name product; skipped to avoid overwriting the wrong listing. Use Edit in Admin for an intentional change.");
         continue;
       }
+      const requestedSource=String(importValue(p,["source","marketplace"])||"").trim().toLowerCase();
       const row={
         product_name:name,product_price:price,old_price:oldPrice,product_image_url:image,
-        amazon_affiliate_link:amazon,
+        amazon_affiliate_link:amazon,flipkart_affiliate_link:flipkart,
+        product_url:String(importValue(p,["product_url","canonical_url"])||"").trim()||null,
+        external_product_id:String(importValue(p,["external_product_id","product_id","asin","fsn"])||"").trim()||null,
         category,description:String(importValue(p,["description","details"])||"").slice(0,2000)||null,
+        source:["amazon","flipkart","manual"].includes(requestedSource)?requestedSource:(flipkart&&!amazon?"flipkart":amazon&&!flipkart?"amazon":"manual"),
         availability:["in_stock","out_of_stock","unknown"].includes(availability)?availability:"unknown",
         is_active:true,is_featured:false,updated_at:new Date().toISOString()
       };
@@ -1303,7 +1319,7 @@ async function importProducts(event) {
       if(result.error){skipped++;if(errors.length<8)errors.push("Row "+(n+2)+": "+result.error.message);}
     }
     await loadAdminProducts();
-    const summary="Amazon-only bulk import finished: "+inserted+" added, "+updated+" updated, "+skipped+" skipped out of "+imported.length+".";
+    const summary="Marketplace bulk import finished: "+inserted+" added, "+updated+" updated, "+skipped+" skipped out of "+imported.length+".";
     showMessage(summary+(errors.length?" Details: "+errors.join(" | "):""),skipped?"error":"ok");
   } catch(error) {
     showMessage("Import failed: "+(error.message||"Check the file format and try again."),"error");
