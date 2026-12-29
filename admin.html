@@ -1309,12 +1309,11 @@ async function importProducts(event) {
       if(match&&match.id){
         if(Number(match.price)!==price) row.price_checked_at=null;
         result=await window.smartDealSupabase.from("products").update(row).eq("id",match.id);
-        if(!result.error){updated++;match.price=price;match.image=image;match.category=category;}
+        if(!result.error){updated++;match.price=price;match.image=image;match.category=category;match.amazon=amazon;match.flipkartAffiliateLink=flipkart;}
       } else {
-        row.source="manual";
         row.price_checked_at=null;
         result=await window.smartDealSupabase.from("products").insert(row).select("id").single();
-        if(!result.error){inserted++;existing.push({name,id:result.data.id,price,image,category,amazon});}
+        if(!result.error){inserted++;existing.push({name,id:result.data.id,price,image,category,amazon,flipkartAffiliateLink:flipkart});}
       }
       if(result.error){skipped++;if(errors.length<8)errors.push("Row "+(n+2)+": "+result.error.message);}
     }
