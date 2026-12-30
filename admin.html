@@ -1303,7 +1303,7 @@ async function importProducts(event) {
         category,description:String(importValue(p,["description","details"])||"").slice(0,2000)||null,
         source:["amazon","flipkart","manual"].includes(requestedSource)?requestedSource:(flipkart&&!amazon?"flipkart":amazon&&!flipkart?"amazon":"manual"),
         availability:["in_stock","out_of_stock","unknown"].includes(availability)?availability:"unknown",
-        is_active:true,is_featured:false,updated_at:new Date().toISOString()
+        is_active:match ? match.active : true,is_featured:match ? match.featured : false,updated_at:new Date().toISOString()
       };
       let result;
       if(match&&match.id){
