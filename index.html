@@ -203,13 +203,47 @@ footer{background:#06183d!important}
 @media(max-width:370px){.sd-brand{font-size:17px}.sd-amazon-word{font-size:20px}.sd-cart{display:none}}
 </style>
 
+<style id="smartdeal-search-visibility-fix">
+/* Keep the existing live catalogue search usable on desktop and mobile. */
+.sd-header .sd-search,
+.sd-search {
+  display:flex!important;
+  flex:1 1 260px!important;
+  width:auto!important;
+  max-width:520px;
+  min-width:0;
+  height:48px;
+  overflow:visible!important;
+}
+.sd-header .sd-search input,
+.sd-search input {
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%;
+  min-width:0;
+  padding:0 13px;
+  color:#172235;
+  background:#fff;
+}
+.sd-header .sd-search button,
+.sd-search button {
+  flex:0 0 52px;
+  width:52px;
+  min-width:52px;
+  border-radius:0 10px 10px 0;
+}
+@media(max-width:600px){
+  .sd-header .sd-search,
+  .sd-search { flex-basis:100%!important; max-width:none; }
+}
+</style>
 </head>
 <body>
 <header class="header sd-header">
  <div class="headrow">
   <a class="logo sd-logo" href="./"><span class="sd-bag">▣</span><span class="sd-brand">SmartDeal <em>India</em><small>Discover Best Deals on Amazon</small></span></a>
   <a class="sd-amazon-word" href="https://www.amazon.in/?tag=smartdealin02-21" target="_blank" rel="noopener">amazon</a>
-  <form class="search sd-search" id="searchForm"><input id="searchInput" placeholder="Search Amazon products..." aria-label="Search products"><button aria-label="Search">⌕</button></form>
+  <form class="search sd-search" id="searchForm"><input id="searchInput" placeholder="Search products..." aria-label="Search products"><button aria-label="Search">⌕</button></form>
  </div>
  <nav class="nav"><div class="navinner"><a href="#home">Home</a><a href="#products" data-filter="Mobiles">Mobiles</a><a href="#products" data-filter="Electronics">Electronics</a><a href="#products" data-filter="Fashion">Fashion</a><a href="#products" data-filter="Baby">Baby & Kids</a><a href="./about.html">About</a></div></nav>
 </header>
